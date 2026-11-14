@@ -1,0 +1,59 @@
+serve/bench.py
+  s_f43d567db2c989::t_ee8544b6ed095c 1-205
+serve/naive_server.py
+  s_f43d567db2c989::t_84a38c6a246d97 1-114
+serve/vllm_recipes.sh
+  s_f43d567db2c989::t_5e88daad30326c 1-58
+tools/vram_estimator.py
+  s_f43d567db2c989::t_68de3c97124495 1-183
+train/common.py
+  s_f43d567db2c989::t_b20873f1a984ec 1-182
+train/compare_runs.py
+  s_f43d567db2c989::t_9f202d6e713a51 1-35
+train/make_subset.py
+  s_f43d567db2c989::t_320182d526af35 1-120
+train/train_lora_hf.py
+  s_f43d567db2c989::t_a3fbd96861da13 1-76
+train/train_lora_unsloth.py
+  s_f43d567db2c989::t_82094e5ca12709 1-72
+.gitignore
+  s_f43d567db2c989::t_0145e3e7595636 1-11
+LABS.md
+  s_f43d567db2c989::t_80f54f05b06144 1-147
+README.md
+  s_f43d567db2c989::t_b728fc864bf19e 1-65
+notes/01-compute-options.md
+  s_f43d567db2c989::t_cb89f788c59525 1-77
+notes/02-gpu-memory-math.md
+  s_f43d567db2c989::t_118442c78109cb 1-78
+notes/03-training-speed.md
+  s_f43d567db2c989::t_f03a4d8c2c0c03 1-61
+notes/04-serving.md
+  s_f43d567db2c989::t_93d089e52d20c7 1-78
+notes/glossary.md
+  s_f43d567db2c989::t_3228cca22fd381 1-37
+notes/sources.md
+  s_f43d567db2c989::t_c78f2734d26d5f 1-18
+requirements-serve.txt
+  s_f43d567db2c989::t_55bc317e5fb755 1-8
+requirements-train.txt
+  s_f43d567db2c989::t_dc119d52abebf4 1-9
+train/data/sample.jsonl
+  s_f43d567db2c989::t_0424130528bc36 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "712f86469d86ddb46f6fea02f9889015d9bf7258",
+  "prompts": {},
+  "sessions": {
+    "s_f43d567db2c989": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "295a4f56-322d-4e65-abd6-04527cbee5fa",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
