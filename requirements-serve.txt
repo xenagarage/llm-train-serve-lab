@@ -1,0 +1,8 @@
+# GPU serving box (CUDA). Install vLLM in its own virtualenv; it pins its own torch.
+vllm
+httpx>=0.27            # serve/bench.py
+# serve/naive_server.py
+fastapi
+uvicorn
+transformers>=4.56
+peft                   # vllm_recipes.sh merge

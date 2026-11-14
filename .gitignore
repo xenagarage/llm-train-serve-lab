@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+runs/
+data/
+!train/data/
+serve_results.jsonl
+hf-cache/
+*.safetensors
+.DS_Store
+.env
