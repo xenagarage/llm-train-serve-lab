@@ -1,0 +1,19 @@
+serve/naive_server.py
+  s_913ef1aff41af6::t_f005015e16dbed 105,111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3ee48d08d49316c492350d78a7d03b30baa39d9f",
+  "prompts": {},
+  "sessions": {
+    "s_913ef1aff41af6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c317c32d-7c66-4d92-bf27-305fce12e96e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
