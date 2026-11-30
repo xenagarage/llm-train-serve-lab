@@ -102,12 +102,13 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="google/gemma-3-1b-it")
     p.add_argument("--port", type=int, default=8001)
+    p.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 only on a trusted network; there is no authentication")
     args = p.parse_args()
     dtype = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else torch.float16
     STATE.update(name=args.model, req_id="",
                  tok=AutoTokenizer.from_pretrained(args.model),
                  model=AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype, device_map="auto").eval())
-    uvicorn.run(app, host="0.0.0.0", port=args.port)
+    uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":
