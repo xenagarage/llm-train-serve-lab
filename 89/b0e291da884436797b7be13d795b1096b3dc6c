@@ -1,0 +1,71 @@
+README.md
+  s_0d3092912e5836::t_6d214cbff87d6c 20-24,32,49-50,55
+pyproject.toml
+  s_0d3092912e5836::t_11efcf48f6d643 1-11,13-68
+serve/bench.py
+  s_0d3092912e5836::t_82063576d018fd 2,4-5,7,9
+serve/naive_server.py
+  s_0d3092912e5836::t_97dae0a16f6ac3 2,4-5,7,9
+src/llm_lab/__init__.py
+  s_0d3092912e5836::t_4dd1dcc985944c 1-10
+src/llm_lab/serve/__init__.py
+  s_0d3092912e5836::t_ed9256cc4c0fec 1
+src/llm_lab/serve/bench.py
+  s_0d3092912e5836::t_762bba8a84afc1 1-143
+src/llm_lab/serve/metrics.py
+  s_0d3092912e5836::t_8d5d5972b97efe 1-57
+src/llm_lab/serve/naive_server.py
+  s_0d3092912e5836::t_c05e653b4d6c40 1-136
+src/llm_lab/serve/prompts.py
+  s_0d3092912e5836::t_123f0cb4c771ed 1-57
+src/llm_lab/train/__init__.py
+  s_0d3092912e5836::t_5e05aaae49d423 1
+src/llm_lab/train/args.py
+  s_0d3092912e5836::t_d6c59062a5844e 1,11
+src/llm_lab/train/compare.py
+  s_0d3092912e5836::t_57c6dc2109ce78 1-53
+src/llm_lab/train/config.py
+  s_0d3092912e5836::t_140eec54e7114e 1-82
+src/llm_lab/train/data.py
+  s_0d3092912e5836::t_b62434f5f4d6fe 1-18
+src/llm_lab/train/lora_hf.py
+  s_0d3092912e5836::t_5c19f0b20c3de1 1-82
+src/llm_lab/train/lora_unsloth.py
+  s_0d3092912e5836::t_f74d203be4a0b0 1-79
+src/llm_lab/train/report.py
+  s_0d3092912e5836::t_9f3a2f5f5be143 1-107
+src/llm_lab/train/subset.py
+  s_0d3092912e5836::t_1497ade8617787 1-134
+src/llm_lab/vram.py
+  s_0d3092912e5836::t_02e8031675ef11 1-217
+tools/vram_estimator.py
+  s_0d3092912e5836::t_5582ef0fb4d217 2,4-5,7,9
+train/compare_runs.py
+  s_0d3092912e5836::t_f9f1e3afb4ccaa 2,4,7,9
+train/make_subset.py
+  s_0d3092912e5836::t_4061903e6bbbc8 2,4,7,9
+train/train_lora_hf.py
+  s_0d3092912e5836::t_2dc6a864efc7f3 2,4-5,7,9
+train/train_lora_unsloth.py
+  s_0d3092912e5836::t_afda2d577501cf 2,4-5,7,9
+training/LABS.md
+  s_0d3092912e5836::t_7f5404ec603527 11-12,14-15
+uv.lock
+  s_0d3092912e5836::t_5591ffc203d088 1-7284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "89b0e291da884436797b7be13d795b1096b3dc6c",
+  "prompts": {},
+  "sessions": {
+    "s_0d3092912e5836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74a74dcc-766e-4912-9851-51e5a4b0b0c5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
