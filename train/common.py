@@ -34,7 +34,7 @@ def build_parser(description: str) -> argparse.ArgumentParser:
     p.add_argument("--run-name", default=None, help="defaults to <script>-<timestamp>")
     p.add_argument("--output-root", default=os.environ.get("RUNS_DIR", "runs"),
                    help="put this on a persistent volume, e.g. /workspace/runs")
-    # speed knobs (notes/03-training-speed.md)
+    # speed knobs (training/notes/03-training-speed.md)
     p.add_argument("--max-length", type=int, default=1024, help="tip 4: cap to what the data needs")
     p.add_argument("--batch", type=int, default=4, help="tip 3: per-device batch size")
     p.add_argument("--grad-accum", type=int, default=4)
@@ -51,7 +51,7 @@ def build_parser(description: str) -> argparse.ArgumentParser:
     p.add_argument("--rank", type=int, default=16)
     p.add_argument("--alpha", type=int, default=None, help="defaults to rank")
     p.add_argument("--dropout", type=float, default=0.0)
-    # checkpointing (notes/01-compute-options.md#saving-checkpoints-often)
+    # checkpointing (training/notes/01-compute-options.md#saving-checkpoints-often)
     p.add_argument("--save-steps", type=int, default=50)
     p.add_argument("--resume", action="store_true", help="continue from the latest checkpoint in the run dir")
     p.add_argument("--seed", type=int, default=3407)

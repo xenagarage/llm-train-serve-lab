@@ -1,6 +1,6 @@
 # Labs
 
-Each lab answers one question from the notes by measuring it. Write your numbers in the tables. They will mean more to you than any blog post.
+Each lab answers one question from the [notes](notes/) by measuring it. Run every command from the repository root. Write your numbers in the tables. They will mean more to you than any blog post.
 
 **Where to run:** Labs 0–1 run on a laptop. Labs 2–4 run on Kaggle/Colab (T4) or a rented GPU. Labs 5–10 need a CUDA GPU with vLLM (an L4, A100 or H100 on RunPod/Vast/Azure Spot). One H100 hour covers all the serving labs.
 
@@ -101,7 +101,7 @@ python serve/bench.py --concurrency 64 --requests 256 --label vllm-c64
 | vllm-c16 | | | | | |
 | vllm-c64 | | | | | |
 
-- [ ] At concurrency 1, the two are close. Why? (Hint: decode is memory-bound, see notes/04.)
+- [ ] At concurrency 1, the two are close. Why? (Hint: decode is memory-bound, see [notes/04-serving.md](notes/04-serving.md).)
 - [ ] At concurrency 16, what happens to the naive server's TTFT p99?
 
 ### Lab 6 · Prefix caching (lesson 2)
