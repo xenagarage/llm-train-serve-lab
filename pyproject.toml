@@ -63,6 +63,25 @@ conflicts = [[{ extra = "train" }, { extra = "serve" }]]
 # uv.lock is resolved for the platforms the project is used on: Linux (GPU boxes, CI) and macOS (laptops).
 environments = ["sys_platform == 'linux'", "sys_platform == 'darwin'"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = [
+    "error",
+    # starlette's test client warns about the httpx package it is driven with
+    "ignore::DeprecationWarning:starlette.*",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.coverage.run]
+source = ["llm_lab"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py311"

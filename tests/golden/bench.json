@@ -1,0 +1,645 @@
+{
+ "system_prompt": {
+  "1": {
+   "len": 671,
+   "sha256": "cc3dab9453071e7cd079da66737b64d78567b9fe42dad63391b8f7d17359431f"
+  },
+  "300": {
+   "len": 671,
+   "sha256": "cc3dab9453071e7cd079da66737b64d78567b9fe42dad63391b8f7d17359431f"
+  },
+  "2000": {
+   "len": 8066,
+   "sha256": "b207720f983edefd3269e56d8e9918d62b413bce4de1e92164313503c2cc1aad"
+  },
+  "3000": {
+   "len": 12104,
+   "sha256": "639c2232d61406d8649936518ffccb583866611660e67b2ca58717e99afff98a"
+  }
+ },
+ "messages_seed0": {
+  "short": [
+   [
+    {
+     "role": "user",
+     "content": "The dashboard is loading slowly. What can I check? (ticket 0)"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "The dashboard is loading slowly. What can I check? (ticket 1)"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "How do I reset my password? (ticket 2)"
+    }
+   ],
+   [
+    {
+     "role": "user",
+     "content": "What is your refund policy for annual plans? (ticket 3)"
+    }
+   ]
+  ],
+  "static-first": [
+   [
+    {
+     "role": "system",
+     "content": "STATIC"
+    },
+    {
+     "role": "user",
+     "content": "Current time: 1700000000000000000. Customer id: 8056020.\nThe dashboard is loading slowly. What can I check?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "STATIC"
+    },
+    {
+     "role": "user",
+     "content": "Current time: 1700000000000000000. Customer id: 5343902.\nHow do I reset my password?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "STATIC"
+    },
+    {
+     "role": "user",
+     "content": "Current time: 1700000000000000000. Customer id: 9152513.\nHow do I delete my account?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "STATIC"
+    },
+    {
+     "role": "user",
+     "content": "Current time: 1700000000000000000. Customer id: 6088743.\nThe dashboard is loading slowly. What can I check?"
+    }
+   ]
+  ],
+  "dynamic-first": [
+   [
+    {
+     "role": "system",
+     "content": "Current time: 1700000000000000000. Customer id: 8056020.\nSTATIC"
+    },
+    {
+     "role": "user",
+     "content": "The dashboard is loading slowly. What can I check?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "Current time: 1700000000000000000. Customer id: 5343902.\nSTATIC"
+    },
+    {
+     "role": "user",
+     "content": "How do I reset my password?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "Current time: 1700000000000000000. Customer id: 9152513.\nSTATIC"
+    },
+    {
+     "role": "user",
+     "content": "How do I delete my account?"
+    }
+   ],
+   [
+    {
+     "role": "system",
+     "content": "Current time: 1700000000000000000. Customer id: 6088743.\nSTATIC"
+    },
+    {
+     "role": "user",
+     "content": "The dashboard is loading slowly. What can I check?"
+    }
+   ]
+  ]
+ },
+ "pctl": [
+  [
+   [
+    3.0,
+    1.0,
+    2.0
+   ],
+   0.5,
+   2.0
+  ],
+  [
+   [
+    3.0,
+    1.0,
+    2.0
+   ],
+   0.95,
+   3.0
+  ],
+  [
+   [
+    3.0,
+    1.0,
+    2.0
+   ],
+   0.99,
+   3.0
+  ],
+  [
+   [
+    5.0
+   ],
+   0.5,
+   5.0
+  ],
+  [
+   [
+    5.0
+   ],
+   0.95,
+   5.0
+  ],
+  [
+   [
+    5.0
+   ],
+   0.99,
+   5.0
+  ],
+  [
+   [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2000000000000002,
+    1.3,
+    1.4000000000000001,
+    1.5,
+    1.6,
+    1.7000000000000002,
+    1.8,
+    1.9000000000000001,
+    2.0,
+    2.1,
+    2.2,
+    2.3000000000000003,
+    2.4000000000000004,
+    2.5,
+    2.6,
+    2.7,
+    2.8000000000000003,
+    2.9000000000000004,
+    3.0,
+    3.1,
+    3.2,
+    3.3000000000000003,
+    3.4000000000000004,
+    3.5,
+    3.6,
+    3.7,
+    3.8000000000000003,
+    3.9000000000000004,
+    4.0,
+    4.1000000000000005,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6000000000000005,
+    4.7,
+    4.800000000000001,
+    4.9,
+    5.0,
+    5.1000000000000005,
+    5.2,
+    5.300000000000001,
+    5.4,
+    5.5,
+    5.6000000000000005,
+    5.7,
+    5.800000000000001,
+    5.9,
+    6.0,
+    6.1000000000000005,
+    6.2,
+    6.300000000000001,
+    6.4,
+    6.5,
+    6.6000000000000005,
+    6.7,
+    6.800000000000001,
+    6.9,
+    7.0,
+    7.1000000000000005,
+    7.2,
+    7.300000000000001,
+    7.4,
+    7.5,
+    7.6000000000000005,
+    7.7,
+    7.800000000000001,
+    7.9,
+    8.0,
+    8.1,
+    8.200000000000001,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.700000000000001,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.200000000000001,
+    9.3,
+    9.4,
+    9.5,
+    9.600000000000001,
+    9.700000000000001,
+    9.8,
+    9.9
+   ],
+   0.5,
+   5.0
+  ],
+  [
+   [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2000000000000002,
+    1.3,
+    1.4000000000000001,
+    1.5,
+    1.6,
+    1.7000000000000002,
+    1.8,
+    1.9000000000000001,
+    2.0,
+    2.1,
+    2.2,
+    2.3000000000000003,
+    2.4000000000000004,
+    2.5,
+    2.6,
+    2.7,
+    2.8000000000000003,
+    2.9000000000000004,
+    3.0,
+    3.1,
+    3.2,
+    3.3000000000000003,
+    3.4000000000000004,
+    3.5,
+    3.6,
+    3.7,
+    3.8000000000000003,
+    3.9000000000000004,
+    4.0,
+    4.1000000000000005,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6000000000000005,
+    4.7,
+    4.800000000000001,
+    4.9,
+    5.0,
+    5.1000000000000005,
+    5.2,
+    5.300000000000001,
+    5.4,
+    5.5,
+    5.6000000000000005,
+    5.7,
+    5.800000000000001,
+    5.9,
+    6.0,
+    6.1000000000000005,
+    6.2,
+    6.300000000000001,
+    6.4,
+    6.5,
+    6.6000000000000005,
+    6.7,
+    6.800000000000001,
+    6.9,
+    7.0,
+    7.1000000000000005,
+    7.2,
+    7.300000000000001,
+    7.4,
+    7.5,
+    7.6000000000000005,
+    7.7,
+    7.800000000000001,
+    7.9,
+    8.0,
+    8.1,
+    8.200000000000001,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.700000000000001,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.200000000000001,
+    9.3,
+    9.4,
+    9.5,
+    9.600000000000001,
+    9.700000000000001,
+    9.8,
+    9.9
+   ],
+   0.95,
+   9.5
+  ],
+  [
+   [
+    0.0,
+    0.1,
+    0.2,
+    0.30000000000000004,
+    0.4,
+    0.5,
+    0.6000000000000001,
+    0.7000000000000001,
+    0.8,
+    0.9,
+    1.0,
+    1.1,
+    1.2000000000000002,
+    1.3,
+    1.4000000000000001,
+    1.5,
+    1.6,
+    1.7000000000000002,
+    1.8,
+    1.9000000000000001,
+    2.0,
+    2.1,
+    2.2,
+    2.3000000000000003,
+    2.4000000000000004,
+    2.5,
+    2.6,
+    2.7,
+    2.8000000000000003,
+    2.9000000000000004,
+    3.0,
+    3.1,
+    3.2,
+    3.3000000000000003,
+    3.4000000000000004,
+    3.5,
+    3.6,
+    3.7,
+    3.8000000000000003,
+    3.9000000000000004,
+    4.0,
+    4.1000000000000005,
+    4.2,
+    4.3,
+    4.4,
+    4.5,
+    4.6000000000000005,
+    4.7,
+    4.800000000000001,
+    4.9,
+    5.0,
+    5.1000000000000005,
+    5.2,
+    5.300000000000001,
+    5.4,
+    5.5,
+    5.6000000000000005,
+    5.7,
+    5.800000000000001,
+    5.9,
+    6.0,
+    6.1000000000000005,
+    6.2,
+    6.300000000000001,
+    6.4,
+    6.5,
+    6.6000000000000005,
+    6.7,
+    6.800000000000001,
+    6.9,
+    7.0,
+    7.1000000000000005,
+    7.2,
+    7.300000000000001,
+    7.4,
+    7.5,
+    7.6000000000000005,
+    7.7,
+    7.800000000000001,
+    7.9,
+    8.0,
+    8.1,
+    8.200000000000001,
+    8.3,
+    8.4,
+    8.5,
+    8.6,
+    8.700000000000001,
+    8.8,
+    8.9,
+    9.0,
+    9.1,
+    9.200000000000001,
+    9.3,
+    9.4,
+    9.5,
+    9.600000000000001,
+    9.700000000000001,
+    9.8,
+    9.9
+   ],
+   0.99,
+   9.9
+  ],
+  [
+   [
+    4.0,
+    2.0
+   ],
+   0.5,
+   4.0
+  ],
+  [
+   [
+    4.0,
+    2.0
+   ],
+   0.95,
+   4.0
+  ],
+  [
+   [
+    4.0,
+    2.0
+   ],
+   0.99,
+   4.0
+  ]
+ ],
+ "run": {
+  "stdout": "model=fake-model mode=static-first concurrency=1 requests=7\n\n==================================================\n  label                golden\n  model                fake-model\n  mode                 static-first\n  concurrency          1\n  requests_ok          5\n  errors               2\n  wall_s               17.12\n  req_per_s            0.29\n  out_tok_per_s        3.7\n  ttft_p50_ms          1125\n  ttft_p99_ms          1250\n  itl_p50_ms           500.0\n  itl_p99_ms           1000.0\n  e2e_p50_s            2.12\n  e2e_p99_s            3.0\n  mean_out_tokens      12.6\n  goodput_req_per_s    0.29\n  slo_ttft_ms          1500.0\n\n  first error: HTTP 500: b'boom'\n\n  appended to out.jsonl\n",
+  "saved": "{\"label\": \"golden\", \"model\": \"fake-model\", \"mode\": \"static-first\", \"concurrency\": 1, \"requests_ok\": 5, \"errors\": 2, \"wall_s\": 17.12, \"req_per_s\": 0.29, \"out_tok_per_s\": 3.7, \"ttft_p50_ms\": 1125, \"ttft_p99_ms\": 1250, \"itl_p50_ms\": 500.0, \"itl_p99_ms\": 1000.0, \"e2e_p50_s\": 2.12, \"e2e_p99_s\": 3.0, \"mean_out_tokens\": 12.6, \"goodput_req_per_s\": 0.29, \"slo_ttft_ms\": 1500.0}\n",
+  "request_bodies_without_messages": [
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   },
+   {
+    "model": "fake-model",
+    "max_tokens": 16,
+    "temperature": 0,
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "ignore_eos": true
+   }
+  ],
+  "message_roles": [
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ],
+   [
+    "system",
+    "user"
+   ]
+  ],
+  "model_lookups": 1
+ }
+}

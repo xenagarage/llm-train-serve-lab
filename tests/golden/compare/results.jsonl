@@ -1,0 +1,4 @@
+{"script": "hf", "run": "hf-base", "gpu": "Tesla T4", "model": "google/gemma-3-1b-it", "precision": "fp16", "4bit": false, "packing": true, "batch": 4, "grad_accum": 4, "max_length": 1024, "rank": 16, "grad_ckpt": true, "load_s": 41.2, "data_s": 0.8, "setup_s": 3.1, "train_s": 200.0, "steps": 60, "tokens": 600000, "tokens_per_s": 3000, "peak_mem_GB": 9.87, "gpu_mem_GB": 15.8, "final_loss": 1.2345}
+
+{"script": "unsloth", "run": "unsloth-base", "gpu": "Tesla T4", "model": "google/gemma-3-1b-it", "precision": "fp16", "4bit": true, "packing": false, "batch": 16, "grad_accum": 1, "max_length": 512, "rank": 16, "grad_ckpt": false, "load_s": 12.0, "train_s": 100.5, "steps": 60, "tokens": 600000, "tokens_per_s": 5970, "peak_mem_GB": 6.01, "gpu_mem_GB": 15.8, "final_loss": 1.2001}
+{"script": "hf", "run": "cpu-smoke", "gpu": "cpu", "tokens_per_s": null, "final_loss": null}

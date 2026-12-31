@@ -1,0 +1,2 @@
+{"messages": [{"role": "user", "content": "Rewrite more formally: 'the gpu was basically doing nothing most of the time lol'"}, {"role": "assistant", "content": "The GPU was idle for most of the run."}], "category": "rewrite"}
+{"messages": [{"role": "user", "content": "What is a persistent volume?"}, {"role": "assistant", "content": "Storage that survives after the GPU machine is deleted. Keep your model cache and checkpoints there so you don't re-download them every session."}], "category": "qa"}

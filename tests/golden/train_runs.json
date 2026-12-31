@@ -1,0 +1,687 @@
+[
+ {
+  "name": "hf-defaults-bf16",
+  "calls": [
+   {
+    "call": "AutoTokenizer.from_pretrained",
+    "args": [
+     "google/gemma-3-1b-it"
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "AutoModelForCausalLM.from_pretrained",
+    "args": [
+     "google/gemma-3-1b-it"
+    ],
+    "kwargs": {
+     "attn_implementation": "sdpa",
+     "device_map": {
+      "": 0
+     },
+     "dtype": "<torch.bfloat16>",
+     "quantization_config": null
+    }
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "LoraConfig",
+    "args": [],
+    "kwargs": {
+     "lora_alpha": 16,
+     "lora_dropout": 0.0,
+     "r": 16,
+     "target_modules": "all-linear",
+     "task_type": "CAUSAL_LM"
+    }
+   },
+   {
+    "call": "SFTConfig",
+    "args": [],
+    "kwargs": {
+     "bf16": true,
+     "eval_steps": null,
+     "eval_strategy": "no",
+     "fp16": false,
+     "gradient_accumulation_steps": 4,
+     "gradient_checkpointing": true,
+     "include_num_input_tokens_seen": true,
+     "learning_rate": 0.0002,
+     "logging_steps": 5,
+     "lr_scheduler_type": "linear",
+     "max_length": 1024,
+     "max_steps": 60,
+     "num_train_epochs": 1.0,
+     "optim": "adamw_torch_fused",
+     "output_dir": "runs/hf-base",
+     "packing": true,
+     "per_device_train_batch_size": 4,
+     "report_to": "none",
+     "save_steps": 50,
+     "save_strategy": "steps",
+     "save_total_limit": 2,
+     "seed": 3407,
+     "warmup_steps": 5
+    }
+   },
+   {
+    "call": "SFTTrainer",
+    "args": [],
+    "kwargs": {
+     "args": "<sft_config>",
+     "eval_dataset": null,
+     "model": "<hf_model>",
+     "peft_config": "<lora_config>",
+     "processing_class": "<tokenizer>",
+     "train_dataset": "<dataset:data/subset.jsonl.messages_only>"
+    }
+   },
+   {
+    "call": "trainer.model.print_trainable_parameters",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "torch.cuda.reset_peak_memory_stats",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTTrainer.train",
+    "args": [],
+    "kwargs": {
+     "resume_from_checkpoint": false
+    }
+   },
+   {
+    "call": "SFTTrainer.save_model",
+    "args": [
+     "runs/hf-base/final"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "stdout": "precision=bf16  run_dir=runs/hf-base\n\n============================================================\nRUN REPORT  hf-base\n============================================================\n  script         hf\n  run            hf-base\n  gpu            Fake GPU\n  model          google/gemma-3-1b-it\n  precision      bf16\n  4bit           False\n  packing        True\n  batch          4\n  grad_accum     4\n  max_length     1024\n  rank           16\n  grad_ckpt      True\n  load_s         5.0\n  data_s         1.0\n  setup_s        0.5\n  train_s        10.0\n  steps          60\n  tokens         120000\n  tokens_per_s   12000\n  peak_mem_GB    6.0\n  gpu_mem_GB     16.0\n  final_loss     1.2346\n\n  hint: only 38% of GPU memory used. Try a bigger --batch (tip 3).\n  hint: 30% of wall time was model loading/downloading. Set HF_HOME to a persistent volume (tip 6).\n\n  appended to runs/results.jsonl  (compare runs: python train/compare_runs.py)\n",
+  "results_jsonl": "{\"script\": \"hf\", \"run\": \"hf-base\", \"gpu\": \"Fake GPU\", \"model\": \"google/gemma-3-1b-it\", \"precision\": \"bf16\", \"4bit\": false, \"packing\": true, \"batch\": 4, \"grad_accum\": 4, \"max_length\": 1024, \"rank\": 16, \"grad_ckpt\": true, \"load_s\": 5.0, \"data_s\": 1.0, \"setup_s\": 0.5, \"train_s\": 10.0, \"steps\": 60, \"tokens\": 120000, \"tokens_per_s\": 12000, \"peak_mem_GB\": 6.0, \"gpu_mem_GB\": 16.0, \"final_loss\": 1.2346}\n",
+  "dirs": [
+   "runs",
+   "runs/hf-base"
+  ]
+ },
+ {
+  "name": "hf-t4-4bit-resume",
+  "calls": [
+   {
+    "call": "BitsAndBytesConfig",
+    "args": [],
+    "kwargs": {
+     "bnb_4bit_compute_dtype": "<torch.float16>",
+     "bnb_4bit_quant_type": "nf4",
+     "bnb_4bit_use_double_quant": true,
+     "load_in_4bit": true
+    }
+   },
+   {
+    "call": "AutoTokenizer.from_pretrained",
+    "args": [
+     "google/gemma-3-1b-it"
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "AutoModelForCausalLM.from_pretrained",
+    "args": [
+     "google/gemma-3-1b-it"
+    ],
+    "kwargs": {
+     "attn_implementation": "sdpa",
+     "device_map": {
+      "": 0
+     },
+     "dtype": "<torch.float16>",
+     "quantization_config": "<bnb_config>"
+    }
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset_eval.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset_eval.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "LoraConfig",
+    "args": [],
+    "kwargs": {
+     "lora_alpha": 16,
+     "lora_dropout": 0.0,
+     "r": 16,
+     "target_modules": "all-linear",
+     "task_type": "CAUSAL_LM"
+    }
+   },
+   {
+    "call": "SFTConfig",
+    "args": [],
+    "kwargs": {
+     "bf16": false,
+     "eval_steps": 25,
+     "eval_strategy": "steps",
+     "fp16": true,
+     "gradient_accumulation_steps": 1,
+     "gradient_checkpointing": true,
+     "include_num_input_tokens_seen": true,
+     "learning_rate": 0.0001,
+     "logging_steps": 5,
+     "lr_scheduler_type": "linear",
+     "max_length": 512,
+     "max_steps": -1,
+     "num_train_epochs": 2.0,
+     "optim": "adamw_8bit",
+     "output_dir": "runs/crashy",
+     "packing": false,
+     "per_device_train_batch_size": 16,
+     "report_to": "none",
+     "save_steps": 25,
+     "save_strategy": "steps",
+     "save_total_limit": 2,
+     "seed": 3407,
+     "warmup_steps": 5
+    }
+   },
+   {
+    "call": "SFTTrainer",
+    "args": [],
+    "kwargs": {
+     "args": "<sft_config>",
+     "eval_dataset": "<dataset:data/subset_eval.jsonl.messages_only>",
+     "model": "<hf_model>",
+     "peft_config": "<lora_config>",
+     "processing_class": "<tokenizer>",
+     "train_dataset": "<dataset:data/subset.jsonl.messages_only>"
+    }
+   },
+   {
+    "call": "trainer.model.print_trainable_parameters",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "torch.cuda.reset_peak_memory_stats",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTTrainer.train",
+    "args": [],
+    "kwargs": {
+     "resume_from_checkpoint": true
+    }
+   },
+   {
+    "call": "SFTTrainer.save_model",
+    "args": [
+     "runs/crashy/final"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "stdout": "precision=fp16  run_dir=runs/crashy\n\n============================================================\nRUN REPORT  crashy\n============================================================\n  script         hf\n  run            crashy\n  gpu            Fake GPU\n  model          google/gemma-3-1b-it\n  precision      fp16\n  4bit           True\n  packing        False\n  batch          16\n  grad_accum     1\n  max_length     512\n  rank           16\n  grad_ckpt      True\n  load_s         1.0\n  data_s         1.0\n  setup_s        1.0\n  train_s        20.0\n  steps          60\n  tokens         120000\n  tokens_per_s   6000\n  peak_mem_GB    6.0\n  gpu_mem_GB     16.0\n  final_loss     1.2346\n\n  hint: only 38% of GPU memory used. Try a bigger --batch (tip 3) or drop --load-in-4bit (tip 5).\n\n  appended to runs/results.jsonl  (compare runs: python train/compare_runs.py)\n",
+  "results_jsonl": "{\"script\": \"hf\", \"run\": \"crashy\", \"gpu\": \"Fake GPU\", \"model\": \"google/gemma-3-1b-it\", \"precision\": \"fp16\", \"4bit\": true, \"packing\": false, \"batch\": 16, \"grad_accum\": 1, \"max_length\": 512, \"rank\": 16, \"grad_ckpt\": true, \"load_s\": 1.0, \"data_s\": 1.0, \"setup_s\": 1.0, \"train_s\": 20.0, \"steps\": 60, \"tokens\": 120000, \"tokens_per_s\": 6000, \"peak_mem_GB\": 6.0, \"gpu_mem_GB\": 16.0, \"final_loss\": 1.2346}\n",
+  "dirs": [
+   "runs",
+   "runs/crashy",
+   "runs/crashy/checkpoint-25"
+  ]
+ },
+ {
+  "name": "hf-cpu-forced-bf16",
+  "calls": [
+   {
+    "call": "AutoTokenizer.from_pretrained",
+    "args": [
+     "google/gemma-3-4b-it"
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "AutoModelForCausalLM.from_pretrained",
+    "args": [
+     "google/gemma-3-4b-it"
+    ],
+    "kwargs": {
+     "attn_implementation": "sdpa",
+     "device_map": null,
+     "dtype": "<torch.bfloat16>",
+     "quantization_config": null
+    }
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "some-org/some-dataset"
+    ],
+    "kwargs": {
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:some-org/some-dataset>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "LoraConfig",
+    "args": [],
+    "kwargs": {
+     "lora_alpha": 32,
+     "lora_dropout": 0.05,
+     "r": 8,
+     "target_modules": "all-linear",
+     "task_type": "CAUSAL_LM"
+    }
+   },
+   {
+    "call": "SFTConfig",
+    "args": [],
+    "kwargs": {
+     "bf16": true,
+     "eval_steps": null,
+     "eval_strategy": "no",
+     "fp16": false,
+     "gradient_accumulation_steps": 4,
+     "gradient_checkpointing": false,
+     "include_num_input_tokens_seen": true,
+     "learning_rate": 0.0002,
+     "logging_steps": 5,
+     "lr_scheduler_type": "linear",
+     "max_length": 1024,
+     "max_steps": -1,
+     "num_train_epochs": 1.0,
+     "optim": "adamw_torch_fused",
+     "output_dir": "runs/hf-20260101-000000",
+     "packing": true,
+     "per_device_train_batch_size": 4,
+     "report_to": "none",
+     "save_steps": 50,
+     "save_strategy": "steps",
+     "save_total_limit": 2,
+     "seed": 7,
+     "warmup_steps": 5
+    }
+   },
+   {
+    "call": "SFTTrainer",
+    "args": [],
+    "kwargs": {
+     "args": "<sft_config>",
+     "eval_dataset": null,
+     "model": "<hf_model>",
+     "peft_config": "<lora_config>",
+     "processing_class": "<tokenizer>",
+     "train_dataset": "<dataset:some-org/some-dataset.messages_only>"
+    }
+   },
+   {
+    "call": "trainer.model.print_trainable_parameters",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTTrainer.train",
+    "args": [],
+    "kwargs": {
+     "resume_from_checkpoint": false
+    }
+   },
+   {
+    "call": "SFTTrainer.save_model",
+    "args": [
+     "runs/hf-20260101-000000/final"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "stdout": "precision=bf16  run_dir=runs/hf-20260101-000000\n\n============================================================\nRUN REPORT  hf-20260101-000000\n============================================================\n  script         hf\n  run            hf-20260101-000000\n  gpu            cpu\n  model          google/gemma-3-4b-it\n  precision      bf16\n  4bit           False\n  packing        True\n  batch          4\n  grad_accum     4\n  max_length     1024\n  rank           8\n  grad_ckpt      False\n  load_s         1.0\n  data_s         1.0\n  setup_s        1.0\n  train_s        4.0\n  steps          60\n  tokens         120000\n  tokens_per_s   30000\n  peak_mem_GB    0.0\n  gpu_mem_GB     0.0\n  final_loss     1.2346\n\n  appended to runs/results.jsonl  (compare runs: python train/compare_runs.py)\n",
+  "results_jsonl": "{\"script\": \"hf\", \"run\": \"hf-20260101-000000\", \"gpu\": \"cpu\", \"model\": \"google/gemma-3-4b-it\", \"precision\": \"bf16\", \"4bit\": false, \"packing\": true, \"batch\": 4, \"grad_accum\": 4, \"max_length\": 1024, \"rank\": 8, \"grad_ckpt\": false, \"load_s\": 1.0, \"data_s\": 1.0, \"setup_s\": 1.0, \"train_s\": 4.0, \"steps\": 60, \"tokens\": 120000, \"tokens_per_s\": 30000, \"peak_mem_GB\": 0.0, \"gpu_mem_GB\": 0.0, \"final_loss\": 1.2346}\n",
+  "dirs": [
+   "runs",
+   "runs/hf-20260101-000000"
+  ]
+ },
+ {
+  "name": "unsloth-defaults-bf16",
+  "calls": [
+   {
+    "call": "FastLanguageModel.from_pretrained",
+    "args": [],
+    "kwargs": {
+     "dtype": "<torch.bfloat16>",
+     "load_in_4bit": false,
+     "max_seq_length": 1024,
+     "model_name": "google/gemma-3-1b-it"
+    }
+   },
+   {
+    "call": "FastLanguageModel.get_peft_model",
+    "args": [
+     "<unsloth_base_model>"
+    ],
+    "kwargs": {
+     "lora_alpha": 16,
+     "lora_dropout": 0.0,
+     "r": 16,
+     "random_state": 3407,
+     "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+     ],
+     "use_gradient_checkpointing": "unsloth"
+    }
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTConfig",
+    "args": [],
+    "kwargs": {
+     "bf16": true,
+     "eval_steps": null,
+     "eval_strategy": "no",
+     "fp16": false,
+     "gradient_accumulation_steps": 4,
+     "gradient_checkpointing": false,
+     "include_num_input_tokens_seen": true,
+     "learning_rate": 0.0002,
+     "logging_steps": 5,
+     "lr_scheduler_type": "linear",
+     "max_length": 1024,
+     "max_steps": 60,
+     "num_train_epochs": 1.0,
+     "optim": "adamw_torch_fused",
+     "output_dir": "runs/unsloth-base",
+     "packing": true,
+     "per_device_train_batch_size": 4,
+     "report_to": "none",
+     "save_steps": 50,
+     "save_strategy": "steps",
+     "save_total_limit": 2,
+     "seed": 3407,
+     "warmup_steps": 5
+    }
+   },
+   {
+    "call": "SFTTrainer",
+    "args": [],
+    "kwargs": {
+     "args": "<sft_config>",
+     "eval_dataset": null,
+     "model": "<unsloth_peft_model>",
+     "processing_class": "<tokenizer>",
+     "train_dataset": "<dataset:data/subset.jsonl.messages_only>"
+    }
+   },
+   {
+    "call": "torch.cuda.reset_peak_memory_stats",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTTrainer.train",
+    "args": [],
+    "kwargs": {
+     "resume_from_checkpoint": false
+    }
+   },
+   {
+    "call": "unsloth_peft_model.save_pretrained",
+    "args": [
+     "runs/unsloth-base/final"
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "tokenizer.save_pretrained",
+    "args": [
+     "runs/unsloth-base/final"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "stdout": "precision=bf16  run_dir=runs/unsloth-base\n\n============================================================\nRUN REPORT  unsloth-base\n============================================================\n  script         unsloth\n  run            unsloth-base\n  gpu            Fake GPU\n  model          google/gemma-3-1b-it\n  precision      bf16\n  4bit           False\n  packing        True\n  batch          4\n  grad_accum     4\n  max_length     1024\n  rank           16\n  grad_ckpt      True\n  load_s         5.0\n  data_s         1.0\n  setup_s        0.5\n  train_s        10.0\n  steps          60\n  tokens         120000\n  tokens_per_s   12000\n  peak_mem_GB    6.0\n  gpu_mem_GB     16.0\n  final_loss     1.2346\n\n  hint: only 38% of GPU memory used. Try a bigger --batch (tip 3).\n  hint: 30% of wall time was model loading/downloading. Set HF_HOME to a persistent volume (tip 6).\n\n  appended to runs/results.jsonl  (compare runs: python train/compare_runs.py)\n",
+  "results_jsonl": "{\"script\": \"unsloth\", \"run\": \"unsloth-base\", \"gpu\": \"Fake GPU\", \"model\": \"google/gemma-3-1b-it\", \"precision\": \"bf16\", \"4bit\": false, \"packing\": true, \"batch\": 4, \"grad_accum\": 4, \"max_length\": 1024, \"rank\": 16, \"grad_ckpt\": true, \"load_s\": 5.0, \"data_s\": 1.0, \"setup_s\": 0.5, \"train_s\": 10.0, \"steps\": 60, \"tokens\": 120000, \"tokens_per_s\": 12000, \"peak_mem_GB\": 6.0, \"gpu_mem_GB\": 16.0, \"final_loss\": 1.2346}\n",
+  "dirs": [
+   "runs",
+   "runs/unsloth-base"
+  ]
+ },
+ {
+  "name": "unsloth-t4-4bit-resume-no-checkpoint",
+  "calls": [
+   {
+    "call": "FastLanguageModel.from_pretrained",
+    "args": [],
+    "kwargs": {
+     "dtype": "<torch.float16>",
+     "load_in_4bit": true,
+     "max_seq_length": 1024,
+     "model_name": "google/gemma-3-1b-it"
+    }
+   },
+   {
+    "call": "FastLanguageModel.get_peft_model",
+    "args": [
+     "<unsloth_base_model>"
+    ],
+    "kwargs": {
+     "lora_alpha": 32,
+     "lora_dropout": 0.0,
+     "r": 32,
+     "random_state": 3407,
+     "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+     ],
+     "use_gradient_checkpointing": false
+    }
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "load_dataset",
+    "args": [
+     "json"
+    ],
+    "kwargs": {
+     "data_files": "data/subset_eval.jsonl",
+     "split": "train"
+    }
+   },
+   {
+    "call": "Dataset.remove_columns",
+    "args": [
+     "<dataset:data/subset_eval.jsonl>",
+     [
+      "category"
+     ]
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTConfig",
+    "args": [],
+    "kwargs": {
+     "bf16": false,
+     "eval_steps": 50,
+     "eval_strategy": "steps",
+     "fp16": true,
+     "gradient_accumulation_steps": 4,
+     "gradient_checkpointing": false,
+     "include_num_input_tokens_seen": true,
+     "learning_rate": 0.0002,
+     "logging_steps": 5,
+     "lr_scheduler_type": "linear",
+     "max_length": 1024,
+     "max_steps": -1,
+     "num_train_epochs": 1.0,
+     "optim": "adamw_8bit",
+     "output_dir": "runs/crashy2",
+     "packing": true,
+     "per_device_train_batch_size": 4,
+     "report_to": "none",
+     "save_steps": 50,
+     "save_strategy": "steps",
+     "save_total_limit": 2,
+     "seed": 3407,
+     "warmup_steps": 5
+    }
+   },
+   {
+    "call": "SFTTrainer",
+    "args": [],
+    "kwargs": {
+     "args": "<sft_config>",
+     "eval_dataset": "<dataset:data/subset_eval.jsonl.messages_only>",
+     "model": "<unsloth_peft_model>",
+     "processing_class": "<tokenizer>",
+     "train_dataset": "<dataset:data/subset.jsonl.messages_only>"
+    }
+   },
+   {
+    "call": "torch.cuda.reset_peak_memory_stats",
+    "args": [],
+    "kwargs": {}
+   },
+   {
+    "call": "SFTTrainer.train",
+    "args": [],
+    "kwargs": {
+     "resume_from_checkpoint": false
+    }
+   },
+   {
+    "call": "unsloth_peft_model.save_pretrained",
+    "args": [
+     "runs/crashy2/final"
+    ],
+    "kwargs": {}
+   },
+   {
+    "call": "tokenizer.save_pretrained",
+    "args": [
+     "runs/crashy2/final"
+    ],
+    "kwargs": {}
+   }
+  ],
+  "stdout": "precision=fp16  run_dir=runs/crashy2\n\n============================================================\nRUN REPORT  crashy2\n============================================================\n  script         unsloth\n  run            crashy2\n  gpu            Fake GPU\n  model          google/gemma-3-1b-it\n  precision      fp16\n  4bit           True\n  packing        True\n  batch          4\n  grad_accum     4\n  max_length     1024\n  rank           32\n  grad_ckpt      False\n  load_s         1.0\n  data_s         1.0\n  setup_s        1.0\n  train_s        20.0\n  steps          60\n  tokens         120000\n  tokens_per_s   6000\n  peak_mem_GB    6.0\n  gpu_mem_GB     16.0\n  final_loss     1.2346\n\n  hint: only 38% of GPU memory used. Try a bigger --batch (tip 3) or drop --load-in-4bit (tip 5).\n\n  appended to runs/results.jsonl  (compare runs: python train/compare_runs.py)\n",
+  "results_jsonl": "{\"script\": \"unsloth\", \"run\": \"crashy2\", \"gpu\": \"Fake GPU\", \"model\": \"google/gemma-3-1b-it\", \"precision\": \"fp16\", \"4bit\": true, \"packing\": true, \"batch\": 4, \"grad_accum\": 4, \"max_length\": 1024, \"rank\": 32, \"grad_ckpt\": false, \"load_s\": 1.0, \"data_s\": 1.0, \"setup_s\": 1.0, \"train_s\": 20.0, \"steps\": 60, \"tokens\": 120000, \"tokens_per_s\": 6000, \"peak_mem_GB\": 6.0, \"gpu_mem_GB\": 16.0, \"final_loss\": 1.2346}\n",
+  "dirs": [
+   "runs",
+   "runs/crashy2"
+  ]
+ }
+]

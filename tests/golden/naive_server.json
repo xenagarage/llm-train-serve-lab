@@ -1,0 +1,114 @@
+{
+ "responses": [
+  {
+   "name": "models",
+   "status": 200,
+   "content_type": "application/json",
+   "text": "{\"object\":\"list\",\"data\":[{\"id\":\"fake/model\",\"object\":\"model\"}]}"
+  },
+  {
+   "name": "plain",
+   "status": 200,
+   "content_type": "application/json",
+   "text": "{\"id\":\"00000000-0000-4000-8000-000000000001\",\"object\":\"chat.completion\",\"model\":\"fake/model\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"w100 w101 w102 w103\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":7,\"completion_tokens\":4}}"
+  },
+  {
+   "name": "plain-defaults-sampled",
+   "status": 200,
+   "content_type": "application/json",
+   "text": "{\"id\":\"00000000-0000-4000-8000-000000000002\",\"object\":\"chat.completion\",\"model\":\"fake/model\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"w100 w101 w102 w103 w104 w105\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":6}}"
+  },
+  {
+   "name": "stream-with-usage",
+   "status": 200,
+   "content_type": "text/event-stream; charset=utf-8",
+   "text": "data: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"Hello\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \" brave\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \" new\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \" world\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"!\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000003\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [], \"usage\": {\"prompt_tokens\": 4, \"completion_tokens\": 4}}\n\ndata: [DONE]\n\n"
+  },
+  {
+   "name": "stream-no-usage",
+   "status": 200,
+   "content_type": "text/event-stream; charset=utf-8",
+   "text": "data: {\"id\": \"00000000-0000-4000-8000-000000000004\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \"Hello\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000004\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {\"content\": \" brave\"}, \"finish_reason\": null}]}\n\ndata: {\"id\": \"00000000-0000-4000-8000-000000000004\", \"object\": \"chat.completion.chunk\", \"created\": 1800000000, \"model\": \"fake/model\", \"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"stop\"}]}\n\ndata: [DONE]\n\n"
+  }
+ ],
+ "generate_calls": [
+  {
+   "prompt_len": 7,
+   "streaming": false,
+   "max_new_tokens": 4,
+   "do_sample": false,
+   "temperature": null
+  },
+  {
+   "prompt_len": 5,
+   "streaming": false,
+   "max_new_tokens": 256,
+   "do_sample": true,
+   "temperature": 0.7
+  },
+  {
+   "prompt_len": 4,
+   "streaming": true,
+   "max_new_tokens": 128,
+   "do_sample": false,
+   "temperature": null
+  },
+  {
+   "prompt_len": 5,
+   "streaming": true,
+   "max_new_tokens": 3,
+   "do_sample": false,
+   "temperature": null
+  }
+ ],
+ "template_calls": [
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "say hello to the world"
+    }
+   ],
+   "add_generation_prompt": true,
+   "return_tensors": "pt",
+   "return_dict": true
+  },
+  {
+   "messages": [
+    {
+     "role": "system",
+     "content": "be brief"
+    },
+    {
+     "role": "user",
+     "content": "hi"
+    }
+   ],
+   "add_generation_prompt": true,
+   "return_tensors": "pt",
+   "return_dict": true
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "say hello"
+    }
+   ],
+   "add_generation_prompt": true,
+   "return_tensors": "pt",
+   "return_dict": true
+  },
+  {
+   "messages": [
+    {
+     "role": "user",
+     "content": "one two three"
+    }
+   ],
+   "add_generation_prompt": true,
+   "return_tensors": "pt",
+   "return_dict": true
+  }
+ ]
+}

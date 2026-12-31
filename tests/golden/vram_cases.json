@@ -1,0 +1,178 @@
+[
+ {
+  "args": [
+   "--model",
+   "gemma-3-4b",
+   "--mode",
+   "qlora",
+   "--gpu",
+   "T4"
+  ],
+  "stdout": "\nModel: gemma-3-4b  |  mode: qlora\n------------------------------------------------------------------------\n  base weights 4-bit (embeddings kept bf16)                    3.12 GB\n  LoRA r=16: 31M trainable x 16 B (w+grad+Adam)                0.49 GB\n  activations (batch 4 x seq 2048, ckpt=on)                    2.26 GB\n  logits + grad (vocab 262,144)                               17.18 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    24.55 GB\n  T4 (16 GB): 153% used -> probably OOM\n  note: Embeddings are 0.67B params (17% of the model) and stay in 16-bit; big-vocab models gain less from 4-bit.\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n  note: To fit: lower --batch (raise grad accumulation), lower --seq, use --mode qlora, keep gradient checkpointing on, or use Unsloth.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-12b",
+   "--mode",
+   "lora",
+   "--batch",
+   "8",
+   "--seq",
+   "2048",
+   "--gpu",
+   "H100"
+  ],
+  "stdout": "\nModel: gemma-3-12b  |  mode: lora\n------------------------------------------------------------------------\n  base weights (bf16, frozen)                                 24.40 GB\n  LoRA r=16: 65M trainable x 16 B (w+grad+Adam)                1.04 GB\n  activations (batch 8 x seq 2048, ckpt=on)                    8.56 GB\n  logits + grad (vocab 262,144)                               34.36 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    69.85 GB\n  H100 (80 GB): 87% used -> fits, but tight\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-12b",
+   "--mode",
+   "serve",
+   "--seq",
+   "8192",
+   "--batch",
+   "32",
+   "--gpu",
+   "H100"
+  ],
+  "stdout": "\nModel: gemma-3-12b  |  mode: serve\n------------------------------------------------------------------------\n  weights (bf16)                                              24.40 GB\n  KV cache (32 seqs x 8192 tok, bf16)                         27.92 GB\n  runtime overhead (CUDA ctx, activations, graphs)             2.00 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    54.32 GB\n  H100 (80 GB): 68% used -> fits comfortably\n  note: KV cache without sliding-window savings would be 103.08 GB.\n  note: vLLM pre-allocates ~90% of VRAM and fills whatever weights leave free with KV cache; more free memory = more concurrent users.\n\n"
+ },
+ {
+  "args": [
+   "--params",
+   "7",
+   "--mode",
+   "lora",
+   "--gpu",
+   "4090"
+  ],
+  "stdout": "\nModel: 7.0B (generic shape guess)  |  mode: lora\n------------------------------------------------------------------------\n  base weights (bf16, frozen)                                 14.00 GB\n  LoRA r=16: 48M trainable x 16 B (w+grad+Adam)                0.76 GB\n  activations (batch 4 x seq 2048, ckpt=on)                    3.60 GB\n  logits + grad (vocab 128,000)                                8.39 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    28.25 GB\n  4090 (24 GB): 118% used -> probably OOM\n  note: To fit: lower --batch (raise grad accumulation), lower --seq, use --mode qlora, keep gradient checkpointing on, or use Unsloth.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-4b",
+   "--mode",
+   "qlora",
+   "--batch",
+   "2",
+   "--seq",
+   "1024",
+   "--gpu",
+   "T4"
+  ],
+  "stdout": "\nModel: gemma-3-4b  |  mode: qlora\n------------------------------------------------------------------------\n  base weights 4-bit (embeddings kept bf16)                    3.12 GB\n  LoRA r=16: 31M trainable x 16 B (w+grad+Adam)                0.49 GB\n  activations (batch 2 x seq 1024, ckpt=on)                    0.57 GB\n  logits + grad (vocab 262,144)                                4.29 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                     9.97 GB\n  T4 (16 GB): 62% used -> fits comfortably\n  note: Embeddings are 0.67B params (17% of the model) and stay in 16-bit; big-vocab models gain less from 4-bit.\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-4b",
+   "--mode",
+   "lora",
+   "--batch",
+   "2",
+   "--seq",
+   "1024",
+   "--gpu",
+   "T4"
+  ],
+  "stdout": "\nModel: gemma-3-4b  |  mode: lora\n------------------------------------------------------------------------\n  base weights (bf16, frozen)                                  7.80 GB\n  LoRA r=16: 31M trainable x 16 B (w+grad+Adam)                0.49 GB\n  activations (batch 2 x seq 1024, ckpt=on)                    0.57 GB\n  logits + grad (vocab 262,144)                                4.29 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    14.65 GB\n  T4 (16 GB): 92% used -> fits, but tight\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-12b",
+   "--mode",
+   "lora",
+   "--batch",
+   "8",
+   "--seq",
+   "2048",
+   "--gpu",
+   "H100",
+   "--unsloth"
+  ],
+  "stdout": "\nModel: gemma-3-12b  |  mode: lora\n------------------------------------------------------------------------\n  base weights (bf16, frozen)                                 24.40 GB\n  LoRA r=16: 65M trainable x 16 B (w+grad+Adam)                1.04 GB\n  activations (batch 8 x seq 2048, ckpt=on)                    8.56 GB\n  logits + grad (vocab 262,144, chunked)                       4.29 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    39.79 GB\n  H100 (80 GB): 50% used -> fits comfortably\n  note: Lots of headroom: raise --batch for more throughput (tip 3).\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-1b",
+   "--mode",
+   "full",
+   "--no-ckpt",
+   "--gpu",
+   "A100"
+  ],
+  "stdout": "\nModel: gemma-3-1b  |  mode: full\n------------------------------------------------------------------------\n  weights bf16 + grads bf16 + Adam fp32 (16 B/param)          16.00 GB\n  activations (batch 4 x seq 2048, ckpt=off)                   9.81 GB\n  logits + grad (vocab 262,144)                               17.18 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    44.49 GB\n  A100 (80 GB): 56% used -> fits comfortably\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-27b",
+   "--mode",
+   "serve",
+   "--precision",
+   "fp8",
+   "--kv-precision",
+   "fp8",
+   "--batch",
+   "64",
+   "--seq",
+   "4096",
+   "--gpu",
+   "H200"
+  ],
+  "stdout": "\nModel: gemma-3-27b  |  mode: serve\n------------------------------------------------------------------------\n  weights (fp8)                                               27.40 GB\n  KV cache (64 seqs x 4096 tok, fp8)                          24.70 GB\n  runtime overhead (CUDA ctx, activations, graphs)             2.00 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    54.10 GB\n  H200 (141 GB): 38% used -> fits comfortably\n  note: KV cache without sliding-window savings would be 66.57 GB.\n  note: vLLM pre-allocates ~90% of VRAM and fills whatever weights leave free with KV cache; more free memory = more concurrent users.\n\n"
+ },
+ {
+  "args": [
+   "--params",
+   "30",
+   "--vocab",
+   "50000",
+   "--mode",
+   "qlora",
+   "--rank",
+   "64"
+  ],
+  "stdout": "\nModel: 30.0B (generic shape guess)  |  mode: qlora\n------------------------------------------------------------------------\n  base weights 4-bit (embeddings kept bf16)                   16.95 GB\n  LoRA r=64: 554M trainable x 16 B (w+grad+Adam)               8.86 GB\n  activations (batch 4 x seq 2048, ckpt=on)                    8.46 GB\n  logits + grad (vocab 50,000)                                 3.28 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                    39.04 GB\n  note: Embeddings are 0.31B params (1% of the model) and stay in 16-bit; big-vocab models gain less from 4-bit.\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-1b",
+   "--mode",
+   "lora",
+   "--precision",
+   "fp32",
+   "--batch",
+   "1",
+   "--seq",
+   "256",
+   "--gpu",
+   "B200"
+  ],
+  "stdout": "\nModel: gemma-3-1b  |  mode: lora\n------------------------------------------------------------------------\n  base weights (fp32, frozen)                                  4.00 GB\n  LoRA r=16: 11M trainable x 16 B (w+grad+Adam)                0.17 GB\n  activations (batch 1 x seq 256, ckpt=on)                     0.03 GB\n  logits + grad (vocab 262,144)                                0.54 GB\n  CUDA context / fragmentation                                 1.50 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                     6.23 GB\n  B200 (180 GB): 3% used -> fits comfortably\n  note: Large vocab: logits are a big chunk. Try --unsloth to see chunked cross-entropy savings.\n  note: Lots of headroom: raise --batch for more throughput (tip 3).\n\n"
+ },
+ {
+  "args": [
+   "--model",
+   "gemma-3-1b",
+   "--mode",
+   "serve",
+   "--precision",
+   "int4",
+   "--batch",
+   "4",
+   "--seq",
+   "512",
+   "--gpu",
+   "T4"
+  ],
+  "stdout": "\nModel: gemma-3-1b  |  mode: serve\n------------------------------------------------------------------------\n  weights (int4)                                               0.55 GB\n  KV cache (4 seqs x 512 tok, bf16)                            0.05 GB\n  runtime overhead (CUDA ctx, activations, graphs)             2.00 GB\n------------------------------------------------------------------------\n  TOTAL (estimate, +/-30%)                                     2.60 GB\n  T4 (16 GB): 16% used -> fits comfortably\n  note: vLLM pre-allocates ~90% of VRAM and fills whatever weights leave free with KV cache; more free memory = more concurrent users.\n\n"
+ }
+]

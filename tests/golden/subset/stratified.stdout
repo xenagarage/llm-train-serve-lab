@@ -1,0 +1,13 @@
+loaded 12 conversations from train/data/sample.jsonl
+wrote      5 rows -> data/sample_subset.jsonl
+wrote      2 rows -> data/sample_subset_eval.jsonl
+
+category                full  subset   share full -> subset
+chat                       2       1    16.7% ->  20.0%
+code                       3       1    25.0% ->  20.0%
+qa                         4       2    33.3% ->  40.0%
+rewrite                    3       1    25.0% ->  20.0%
+
+length (approx tokens (chars/4)): p50=60  p95=112  max=112
+suggested --max-length 256  (covers ~95% of examples; longer ones get truncated)
+total ~336 approx tokens (chars/4) in the subset

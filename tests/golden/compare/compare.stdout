@@ -1,0 +1,6 @@
+run           script   gpu       precision  4bit   packing  batch  grad_accum  max_length  load_s  train_s  tokens_per_s  peak_mem_GB  final_loss  speedup
+hf-base       hf       Tesla T4  fp16       False  True     4      4           1024        41.2    200.0    3000          9.87         1.2345      1.00x
+unsloth-base  unsloth  Tesla T4  fp16       True   False    16     1           512         12.0    100.5    5970          6.01         1.2001      1.99x
+cpu-smoke     hf       cpu                                                                                  None                       None        -
+
+speedup is relative to the first row's tokens/s.

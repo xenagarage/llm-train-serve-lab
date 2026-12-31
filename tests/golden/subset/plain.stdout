@@ -1,0 +1,6 @@
+loaded 12 conversations from train/data/sample.jsonl
+wrote      4 rows -> out/plain.jsonl
+
+length (approx tokens (chars/4)): p50=51  p95=63  max=63
+suggested --max-length 256  (covers ~95% of examples; longer ones get truncated)
+total ~209 approx tokens (chars/4) in the subset
