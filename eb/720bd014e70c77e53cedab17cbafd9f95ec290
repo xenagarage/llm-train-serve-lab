@@ -1,0 +1,21 @@
+AGENTS.md
+  s_0d3092912e5836::t_faf76698db75d0 1-51
+CHANGELOG.md
+  s_0d3092912e5836::t_5b10fff74ddc53 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eb720bd014e70c77e53cedab17cbafd9f95ec290",
+  "prompts": {},
+  "sessions": {
+    "s_0d3092912e5836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74a74dcc-766e-4912-9851-51e5a4b0b0c5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
