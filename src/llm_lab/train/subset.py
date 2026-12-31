@@ -22,11 +22,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
+
+from llm_lab.cli import add_common_args, fraction, non_negative_int, setup_logging
+from llm_lab.jsonl import JsonlError, read_jsonl
+
+log = logging.getLogger(__name__)
 
 Messages = list[dict[str, Any]]
 MAX_LENGTH_CHOICES = (256, 512, 768, 1024, 1536, 2048, 4096, 8192, 10**9)
@@ -34,8 +40,7 @@ MAX_LENGTH_CHOICES = (256, 512, 768, 1024, 1536, 2048, 4096, 8192, 10**9)
 
 def load_rows(spec: str, split: str) -> list[dict]:
     if spec.endswith((".jsonl", ".json")):
-        with open(spec) as f:
-            return [json.loads(line) for line in f if line.strip()]
+        return read_jsonl(spec)
     from datasets import load_dataset  # only needed for Hub datasets
     return [dict(r) for r in load_dataset(spec, split=split)]
 
@@ -76,21 +81,35 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dataset", default="HuggingFaceH4/no_robots")
     p.add_argument("--split", default="train")
-    p.add_argument("--fraction", type=float, default=0.1, help="share of the (non-eval) data to keep")
-    p.add_argument("--eval-size", type=int, default=200, help="fixed held-out examples")
+    p.add_argument("--fraction", type=fraction, default=0.1, help="share of the (non-eval) data to keep")
+    p.add_argument("--eval-size", type=non_negative_int, default=200, help="fixed held-out examples")
     p.add_argument("--stratify", default=None, help="column to keep proportions for, e.g. category")
     p.add_argument("--tokenizer", default=None, help="HF tokenizer id for exact lengths (gated for Gemma)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", default="data/subset.jsonl")
+    add_common_args(p)
     return p
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    setup_logging(args.log_level)
+    if args.dataset.endswith((".jsonl", ".json")) and not Path(args.dataset).is_file():
+        parser.error(f"--dataset: file not found: {args.dataset}")
 
     rng = random.Random(args.seed)
-    rows = [r for r in load_rows(args.dataset, args.split) if r.get("messages")]
-    print(f"loaded {len(rows)} conversations from {args.dataset}")
+    try:
+        loaded = load_rows(args.dataset, args.split)
+    except JsonlError as e:
+        raise SystemExit(f"error: {e}") from None
+    rows = [r for r in loaded if r.get("messages")]
+    log.info("loaded %d conversations from %s", len(rows), args.dataset)
+    if not rows:
+        raise SystemExit(f"error: {args.dataset}: no rows with a non-empty 'messages' field "
+                         f"({len(loaded)} rows read)")
+    if args.stratify and not any(args.stratify in r for r in rows):
+        raise SystemExit(f"error: --stratify {args.stratify}: no row has that field")
 
     # 1. carve out the eval set FIRST, so it never overlaps the training subset
     eval_n = min(args.eval_size, len(rows) // 5)
@@ -107,13 +126,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     for path, data in [(out, subset), (out.with_name(out.stem + "_eval.jsonl"), eval_rows)]:
         if not data:
             continue
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:
             for r in data:
                 keep = {"messages": r["messages"]}
                 if args.stratify:
                     keep[args.stratify] = r.get(args.stratify)
                 f.write(json.dumps(keep, ensure_ascii=False) + "\n")
-        print(f"wrote {len(data):>6} rows -> {path}")
+        log.info("wrote %6d rows -> %s", len(data), path)
 
     if args.stratify:
         full, sub = Counter(str(r.get(args.stratify)) for r in rows), Counter(str(r.get(args.stratify)) for r in subset)

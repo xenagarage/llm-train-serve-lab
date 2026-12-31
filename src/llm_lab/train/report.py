@@ -101,7 +101,7 @@ def report(timer: PhaseTimer, trainer: Any, args: argparse.Namespace, out_dir: P
         print(line)
 
     results_path = Path(args.output_root) / "results.jsonl"
-    with open(results_path, "a") as f:
+    with open(results_path, "a", encoding="utf-8") as f:
         f.write(json.dumps(result) + "\n")
     print(f"\n  appended to {results_path}  (compare runs: python train/compare_runs.py)")
     return result

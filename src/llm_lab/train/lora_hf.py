@@ -9,18 +9,22 @@ Run the same flags with train_lora_unsloth.py and compare the RUN REPORTs.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 
-from llm_lab.train.args import build_parser
+from llm_lab.cli import setup_logging
+from llm_lab.train.args import build_parser, parse_args
 from llm_lab.train.config import build_sft_config, has_checkpoint, pick_precision, run_dir, torch_dtype
-from llm_lab.train.data import load_chat_dataset
+from llm_lab.train.data import load_datasets
 from llm_lab.train.report import PhaseTimer, report
 
 SCRIPT = "hf"
+log = logging.getLogger(__name__)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    args = build_parser(__doc__).parse_args(argv)
+    args = parse_args(build_parser(__doc__), argv)
+    setup_logging(args.log_level)
 
     # Imported here so --help and the tests work on a machine without the GPU stack.
     import torch
@@ -31,7 +35,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     precision = pick_precision(args.precision)
     out_dir = run_dir(args, SCRIPT)
     timer = PhaseTimer()
-    print(f"precision={precision}  run_dir={out_dir}")
+    log.info("precision=%s  run_dir=%s", precision, out_dir)
 
     with timer.phase("load"):   # includes the download on a fresh machine
         quant = None
@@ -51,8 +55,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         )
 
     with timer.phase("data"):
-        train_ds = load_chat_dataset(args.data)
-        eval_ds = load_chat_dataset(args.eval_data) if args.eval_data else None
+        train_ds, eval_ds = load_datasets(args.data, args.eval_data)
 
     lora = LoraConfig(
         r=args.rank,

@@ -18,6 +18,8 @@ import argparse
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from llm_lab.cli import add_common_args, positive_float, positive_int, setup_logging
+
 GB = 1e9
 
 
@@ -111,18 +113,19 @@ class Estimate:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", choices=sorted(PRESETS), help="known architecture preset")
-    p.add_argument("--params", type=float, help="parameter count in billions (for models without a preset)")
-    p.add_argument("--vocab", type=int, default=128_000, help="vocab size when using --params")
+    p.add_argument("--params", type=positive_float, help="parameter count in billions (for models without a preset)")
+    p.add_argument("--vocab", type=positive_int, default=128_000, help="vocab size when using --params")
     p.add_argument("--mode", choices=["lora", "qlora", "full", "serve"], default="lora")
     p.add_argument("--precision", choices=list(BYTES), default=None,
                    help="weight precision (default: bf16; serve may use fp8/int4)")
     p.add_argument("--kv-precision", choices=["bf16", "fp8"], default="bf16", help="serve mode KV cache")
-    p.add_argument("--batch", type=int, default=4, help="per-device batch (serve: concurrent sequences)")
-    p.add_argument("--seq", type=int, default=2048, help="sequence length (serve: context length per sequence)")
-    p.add_argument("--rank", type=int, default=16, help="LoRA rank")
+    p.add_argument("--batch", type=positive_int, default=4, help="per-device batch (serve: concurrent sequences)")
+    p.add_argument("--seq", type=positive_int, default=2048, help="sequence length (serve: context length per sequence)")
+    p.add_argument("--rank", type=positive_int, default=16, help="LoRA rank")
     p.add_argument("--no-ckpt", action="store_true", help="disable gradient checkpointing")
     p.add_argument("--unsloth", action="store_true", help="assume Unsloth's chunked cross-entropy")
     p.add_argument("--gpu", choices=sorted(GPUS), help="compare against this GPU's memory")
+    add_common_args(p)
     return p
 
 
@@ -208,8 +211,11 @@ def render(est: Estimate, gpu: str | None) -> str:
 def main(argv: Sequence[str] | None = None) -> None:
     p = build_parser()
     args = p.parse_args(argv)
+    setup_logging(args.log_level)
     if not args.model and not args.params:
         p.error("pass --model or --params")
+    if args.model and args.params:
+        p.error("pass only one of --model and --params")
     print(render(estimate(args), args.gpu))
 
 

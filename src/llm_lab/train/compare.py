@@ -8,17 +8,15 @@
 from __future__ import annotations
 
 import argparse
-import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from llm_lab.cli import add_common_args, setup_logging
+from llm_lab.jsonl import JsonlError, read_jsonl
+
 COLS = ["run", "script", "gpu", "precision", "4bit", "packing", "batch", "grad_accum", "max_length",
         "load_s", "train_s", "tokens_per_s", "peak_mem_GB", "final_loss"]
-
-
-def load_results(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
 def format_table(rows: list[dict[str, Any]]) -> list[str]:
@@ -36,15 +34,23 @@ def format_table(rows: list[dict[str, Any]]) -> list[str]:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--file", default="runs/results.jsonl")
+    add_common_args(p)
     return p
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
+    setup_logging(args.log_level)
     path = Path(args.file)
     if not path.exists():
         raise SystemExit(f"{path} not found. Run a training script first.")
-    for line in format_table(load_results(path)):
+    try:
+        rows = read_jsonl(path)
+    except JsonlError as e:
+        raise SystemExit(f"error: {e}") from None
+    if not rows:
+        raise SystemExit(f"error: {path} has no runs yet. Run a training script first.")
+    for line in format_table(rows):
         print(line)
     print("\nspeedup is relative to the first row's tokens/s.")
 
