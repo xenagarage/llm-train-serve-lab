@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from collections.abc import Callable
 
 import pytest
 
@@ -23,7 +24,7 @@ from llm_lab import cli
         (cli.http_url, "https://example.test/v1", "https://example.test/v1"),
     ],
 )
-def test_validators_accept(check, good: str, value: object) -> None:  # type: ignore[no-untyped-def]
+def test_validators_accept(check: Callable[[str], object], good: str, value: object) -> None:
     assert check(good) == value
 
 
@@ -51,7 +52,7 @@ def test_validators_accept(check, good: str, value: object) -> None:  # type: ig
         (cli.http_url, "http://"),
     ],
 )
-def test_validators_reject(check, bad: str) -> None:  # type: ignore[no-untyped-def]
+def test_validators_reject(check: Callable[[str], object], bad: str) -> None:
     with pytest.raises(argparse.ArgumentTypeError):
         check(bad)
 

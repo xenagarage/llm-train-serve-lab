@@ -13,12 +13,12 @@ import time
 from pathlib import Path
 from typing import Any
 
+import fake_openai
 import httpx
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-import fake_openai
 from llm_lab.serve import bench, metrics, prompts
 
 FIXED_NS = 1_700_000_000_000_000_000
@@ -182,7 +182,7 @@ def test_model_lookup_retries_network_errors_then_gives_up(monkeypatch: pytest.M
         attempts.append(str(request.url))
         raise httpx.ConnectError("connection refused")
 
-    with pytest.raises(bench.BenchError, match="could not list models .* after 2 tries.*Is the server running"):
+    with pytest.raises(bench.BenchError, match=r"could not list models .* after 2 tries.*Is the server running"):
         lookup(refuse, monkeypatch, tries=2)
     assert attempts == ["http://fake.test/v1/models"] * 2
 

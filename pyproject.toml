@@ -47,6 +47,7 @@ dev = [
     "pytest-cov>=5",
     "hypothesis>=6.100",
     "ruff>=0.17",
+    "ty>=1.5",
     "fastapi",  # lets the tests drive the naive server's HTTP layer with a fake model
 ]
 
@@ -87,3 +88,20 @@ line-length = 120
 target-version = "py311"
 # The notes and labs are prose with code samples; ruff leaves them as written.
 extend-exclude = ["training"]
+force-exclude = true  # also when pre-commit passes file names
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["llm_lab"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["src", "tests", "tools", "train", "serve"]
+
+[tool.ty.analysis]
+# The GPU libraries live in the optional extras and are not installed where the type check runs.
+allowed-unresolved-imports = ["torch", "transformers", "peft", "trl", "datasets", "unsloth", "uvicorn"]

@@ -7,6 +7,8 @@ import queue
 import types
 from typing import Any
 
+from fake_ml import make_module
+
 _STOP = object()
 PIECES = ["Hello", "", " brave", " new", " world", "!"]
 
@@ -26,7 +28,7 @@ class FakeTensor:
         return self.rows[row][columns]
 
 
-class FakeInputs(dict):  # type: ignore[type-arg]
+class FakeInputs(dict[str, Any]):
     def to(self, device: Any) -> FakeInputs:
         self["_moved_to"] = device
         moved = FakeInputs(self)
@@ -96,8 +98,6 @@ class FakeModel:
 def fake_transformers(
     tokenizer: FakeTokenizer, model: FakeModel, calls: list[tuple[str, Any, dict[str, Any]]]
 ) -> types.ModuleType:
-    module = types.ModuleType("transformers")
-
     def tokenizer_from_pretrained(name: str, **kwargs: Any) -> FakeTokenizer:
         calls.append(("AutoTokenizer.from_pretrained", name, kwargs))
         return tokenizer
@@ -106,10 +106,12 @@ def fake_transformers(
         calls.append(("AutoModelForCausalLM.from_pretrained", name, kwargs))
         return model
 
-    module.TextIteratorStreamer = FakeStreamer  # type: ignore[attr-defined]
-    module.AutoTokenizer = types.SimpleNamespace(from_pretrained=tokenizer_from_pretrained)  # type: ignore[attr-defined]
-    module.AutoModelForCausalLM = types.SimpleNamespace(from_pretrained=model_from_pretrained)  # type: ignore[attr-defined]
-    return module
+    return make_module(
+        "transformers",
+        TextIteratorStreamer=FakeStreamer,
+        AutoTokenizer=types.SimpleNamespace(from_pretrained=tokenizer_from_pretrained),
+        AutoModelForCausalLM=types.SimpleNamespace(from_pretrained=model_from_pretrained),
+    )
 
 
 def counting_uuid4() -> Any:

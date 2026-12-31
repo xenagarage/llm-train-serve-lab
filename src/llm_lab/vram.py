@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Rough GPU memory estimator for LoRA / QLoRA / full fine-tuning and for serving.
 
 No dependencies; runs on a laptop. The numbers are estimates (about +/-30%).

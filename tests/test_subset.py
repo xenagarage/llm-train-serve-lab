@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fake_ml import make_module
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -113,24 +114,21 @@ def test_exact_token_length_uses_the_tokenizer(monkeypatch: pytest.MonkeyPatch) 
             assert tokenize
             return [0] * (3 * len(messages))
 
-    module = types.ModuleType("transformers")
-    module.AutoTokenizer = types.SimpleNamespace(from_pretrained=lambda name: Tokenizer())  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "transformers", module)
+    loader = types.SimpleNamespace(from_pretrained=lambda name: Tokenizer())
+    monkeypatch.setitem(sys.modules, "transformers", make_module("transformers", AutoTokenizer=loader))
     length, unit = subset.token_length_fn("some/tokenizer")
     assert unit == "tokens"
     assert length([{"role": "user", "content": "x"}] * 2) == 6
 
 
 def test_hub_datasets_load_through_the_datasets_library(monkeypatch: pytest.MonkeyPatch) -> None:
-    module = types.ModuleType("datasets")
     calls: list[tuple[str, str]] = []
 
     def load_dataset(name: str, split: str) -> list[dict[str, Any]]:
         calls.append((name, split))
         return [{"messages": [{"role": "user", "content": "hi"}]}]
 
-    module.load_dataset = load_dataset  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "datasets", module)
+    monkeypatch.setitem(sys.modules, "datasets", make_module("datasets", load_dataset=load_dataset))
     assert subset.load_rows("org/name", "validation") == [{"messages": [{"role": "user", "content": "hi"}]}]
     assert calls == [("org/name", "validation")]
 

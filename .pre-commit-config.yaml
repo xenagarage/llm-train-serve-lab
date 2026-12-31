@@ -1,0 +1,17 @@
+# Install once with `uvx pre-commit install`. Run on demand with `uvx pre-commit run --all-files`.
+# tests/golden holds recorded outputs and training/ holds prose; the whitespace hooks leave both as they are.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^(tests/golden|training)/
+      - id: trailing-whitespace
+        exclude: ^(tests/golden|training)/
+      - id: check-yaml
+      - id: check-toml
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Baseline LoRA fine-tune with plain Transformers + PEFT + TRL.
 
 Run the same flags with train_lora_unsloth.py and compare the RUN REPORTs.

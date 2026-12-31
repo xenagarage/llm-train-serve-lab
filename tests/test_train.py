@@ -13,9 +13,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import fake_ml
 import pytest
 
-import fake_ml
 from llm_lab.train import args as train_args
 from llm_lab.train import config, data, report
 

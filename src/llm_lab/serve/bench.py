@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Load-test any OpenAI-compatible chat endpoint (vLLM, SGLang, naive_server.py, ...).
 
 Measures what users feel and what you pay for:
@@ -41,7 +40,6 @@ from llm_lab.cli import add_common_args, http_url, positive_float, positive_int,
 from llm_lab.serve.metrics import Result, summarize
 from llm_lab.serve.prompts import MODES, Message, build_messages, system_prompt
 
-
 DEFAULT_BASE_URL = "http://localhost:8000/v1"
 BASE_URL_ENV = "BENCH_BASE_URL"
 API_KEY_ENV = "BENCH_API_KEY"
@@ -73,7 +71,8 @@ async def one_request(client: httpx.AsyncClient, args: argparse.Namespace, messa
     if args.ignore_eos:
         body["ignore_eos"] = True  # vLLM extension: fixed output length, for fair comparisons
     t0 = time.perf_counter()
-    first = last = None
+    first: float | None = None
+    last: float | None = None
     itls: list[float] = []
     chunks = 0
     usage_tokens = None
@@ -90,13 +89,13 @@ async def one_request(client: httpx.AsyncClient, args: argparse.Namespace, messa
                 choices = data.get("choices") or []
                 if choices and choices[0].get("delta", {}).get("content"):
                     now = time.perf_counter()
-                    if first is None:
+                    if first is None or last is None:
                         first = now
                     else:
                         itls.append(now - last)
                     last = now
                     chunks += 1
-    except Exception as e:  # noqa: BLE001  (report, don't crash the benchmark)
+    except Exception as e:  # any failure becomes a failed result; one bad request must not stop the run
         return Result(False, error=repr(e))
     end = time.perf_counter()
     if first is None:

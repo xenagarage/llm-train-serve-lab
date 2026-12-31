@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """THE ANTI-PATTERN: HF `model.generate()` behind FastAPI. Kept as a baseline to beat.
 
 It speaks the same OpenAI-compatible API as vLLM (streaming included), so serve/bench.py
@@ -133,8 +132,12 @@ def create_app(state: dict[str, Any]) -> Any:
                 thread.start()
                 text = ""
                 it = iter(streamer)
+
+                def next_piece() -> str | None:
+                    return next(it, None)
+
                 while True:
-                    piece = await asyncio.to_thread(next, it, None)
+                    piece = await asyncio.to_thread(next_piece)
                     if piece is None:
                         break
                     if piece:

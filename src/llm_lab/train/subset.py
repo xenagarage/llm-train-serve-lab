@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a small, representative training subset plus a fixed eval set, and suggest max_length.
 
 A good subset (tip 7):

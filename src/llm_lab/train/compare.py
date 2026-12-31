@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Print every run in runs/results.jsonl as a comparison table (no dependencies).
 
 python train/compare_runs.py

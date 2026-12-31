@@ -1,11 +1,29 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+build/
+dist/
 .venv/
+
+# Tool caches and reports
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Run outputs
 runs/
 data/
 !train/data/
 serve_results.jsonl
 hf-cache/
 *.safetensors
-.DS_Store
+
+# Local settings and OS files
 .env
+.DS_Store

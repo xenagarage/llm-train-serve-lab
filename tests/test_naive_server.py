@@ -5,17 +5,17 @@ from __future__ import annotations
 import json
 import sys
 import time
-import types
 import uuid
 from typing import Any
 
-import pytest
-
 import fake_generation as fg
+import pytest
+from fake_ml import make_module
+
 from llm_lab.serve import naive_server
 
 pytest.importorskip("fastapi")
-from fastapi.testclient import TestClient  # noqa: E402
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture
@@ -97,9 +97,11 @@ def test_main_loads_the_model_and_starts_uvicorn(
     tokenizer, model, loads = fg.FakeTokenizer(), fg.FakeModel(), []
     monkeypatch.setitem(sys.modules, "transformers", fg.fake_transformers(tokenizer, model, loads))
     started: list[dict[str, Any]] = []
-    uvicorn = types.ModuleType("uvicorn")
-    uvicorn.run = lambda app, host, port: started.append({"app": app, "host": host, "port": port})  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "uvicorn", uvicorn)
+
+    def run(app: Any, host: str, port: int) -> None:
+        started.append({"app": app, "host": host, "port": port})
+
+    monkeypatch.setitem(sys.modules, "uvicorn", make_module("uvicorn", run=run))
 
     naive_server.main(["--model", "org/tiny", "--port", "9001"])
 

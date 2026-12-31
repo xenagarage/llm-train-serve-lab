@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """The same LoRA fine-tune with Unsloth (tip 1). Flags match train_lora_hf.py.
 
     python train/train_lora_unsloth.py --data data/subset.jsonl --max-steps 60
