@@ -1,0 +1,25 @@
+README.md
+  s_0d3092912e5836::t_e2bee99b1a7a68 5,10-18,65
+train/common.py
+  s_0d3092912e5836::t_21882cd5a0ed50 37,54
+training/LABS.md
+  s_0d3092912e5836::t_c8564ffde3e355 3,104
+training/README.md
+  s_0d3092912e5836::t_b3f43fe7e55100 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d44598603cdbd706f4407470c9f39bd0e46d7633",
+  "prompts": {},
+  "sessions": {
+    "s_0d3092912e5836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74a74dcc-766e-4912-9851-51e5a4b0b0c5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
