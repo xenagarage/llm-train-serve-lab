@@ -17,6 +17,11 @@ training/              educational material (start here), indexed in training/RE
     glossary.md              short definitions
     sources.md               links
 
+src/llm_lab/           the package; the scripts below are thin launchers for it
+  vram.py                "will this model fit?" calculator
+  train/                 shared flags, run config, data loading, run report, subset builder, both trainers
+  serve/                 load tester (prompts, metrics, client) and the naive baseline server
+
 tools/
   vram_estimator.py      "will this model fit?" calculator (no dependencies, runs on a laptop)
 
@@ -24,7 +29,7 @@ train/
   make_subset.py         build a small, representative data subset + pick max_seq_length
   train_lora_hf.py       baseline: plain Transformers + PEFT + TRL
   train_lora_unsloth.py  same run with Unsloth, to compare speed
-  common.py              timing / throughput / peak-memory reporting, checkpoint helpers
+  compare_runs.py        print every recorded run as one comparison table
   data/sample.jsonl      what a chat-format training example looks like
 
 serve/
@@ -41,13 +46,13 @@ python tools/vram_estimator.py --model gemma-3-4b --mode qlora --gpu T4
 python tools/vram_estimator.py --model gemma-3-12b --mode lora --batch 8 --seq 2048 --gpu H100
 
 # 2. On a GPU machine (Kaggle / Colab / RunPod / Vast / Azure)
-pip install -r requirements-train.txt
-huggingface-cli login            # Gemma is gated: accept the license on its HF page first
+pip install -e ".[train]"
+hf auth login                    # Gemma is gated: accept the license on its HF page first
 python train/make_subset.py --fraction 0.1 --out data/subset.jsonl
 python train/train_lora_unsloth.py --data data/subset.jsonl
 
 # 3. Serving labs
-pip install -r requirements-serve.txt
+pip install -e ".[serve]"        # in its own virtualenv: vLLM pins its own torch
 bash serve/vllm_recipes.sh baseline
 python serve/bench.py --concurrency 16 --requests 64
 ```

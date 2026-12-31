@@ -8,9 +8,11 @@ Each lab answers one question from the [notes](notes/) by measuring it. Run ever
 ```bash
 git clone <this repo> && cd llm-train-serve-lab
 export HF_HOME=/workspace/hf-cache RUNS_DIR=/workspace/runs    # persistent volume
-pip install -r requirements-train.txt                            # or requirements-serve.txt
-huggingface-cli login                                            # accept the Gemma license on HF first
+pip install -e ".[train]"                                        # serving labs: pip install -e ".[serve]" in a separate virtualenv
+hf auth login                                                    # accept the Gemma license on HF first
 ```
+On Kaggle and Colab most of the training libraries are preinstalled, and `pip install unsloth` is often enough.
+The scripts under `train/`, `serve/` and `tools/` then run straight from the checkout.
 
 ---
 
