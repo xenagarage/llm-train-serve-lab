@@ -1,0 +1,43 @@
+.env.example
+  s_0d3092912e5836::t_75b93c76fbb8b7 1-15
+src/llm_lab/cli.py
+  s_0d3092912e5836::t_738f6fb5a220ee 1-97
+src/llm_lab/jsonl.py
+  s_0d3092912e5836::t_a1d551e64d00da 1-28
+src/llm_lab/serve/bench.py
+  s_0d3092912e5836::t_4cedfc9db651df 20-23,31-32,35,40,45-62,101-134,141-142,144-145,149,162-166,172,174,180-181,183-184,186-189,191,193-199,205-211
+src/llm_lab/serve/naive_server.py
+  s_0d3092912e5836::t_606dbc6b4fab33 22,29-30,33-54,88-90,141,144,150,158
+src/llm_lab/train/args.py
+  s_0d3092912e5836::t_fe275e3d928766 7-10,25-27,34,36,38-40,42,45,47-65
+src/llm_lab/train/compare.py
+  s_0d3092912e5836::t_f0a3b8f0f9b426 15-17,37,43,47-53
+src/llm_lab/train/data.py
+  s_0d3092912e5836::t_3a40b64d504cbb 8-11,21,23-30
+src/llm_lab/train/lora_hf.py
+  s_0d3092912e5836::t_2a262ce8246542 12,15-16,18,22,26-27,38,58
+src/llm_lab/train/lora_unsloth.py
+  s_0d3092912e5836::t_fbaf2585f10e2f 12,17-18,20,24,28-29,40,61
+src/llm_lab/train/report.py
+  s_0d3092912e5836::t_e934784b047e0e 104
+src/llm_lab/train/subset.py
+  s_0d3092912e5836::t_01046a659962c5 25,32-36,43,84-85,90,95-99,102-112,129,135
+src/llm_lab/vram.py
+  s_0d3092912e5836::t_e41ce9f17eaa66 21-22,116-117,122-124,128,214,217-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "367489814226daa49b06e89b5fb45fef37a72125",
+  "prompts": {},
+  "sessions": {
+    "s_0d3092912e5836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74a74dcc-766e-4912-9851-51e5a4b0b0c5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
