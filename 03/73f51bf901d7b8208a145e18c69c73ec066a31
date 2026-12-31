@@ -1,0 +1,19 @@
+README.md
+  s_0d3092912e5836::t_f72afd28b14033 3,5-6,8-27,29-35,37-45,48-50,62,70-82,84-90,99-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0373f51bf901d7b8208a145e18c69c73ec066a31",
+  "prompts": {},
+  "sessions": {
+    "s_0d3092912e5836": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74a74dcc-766e-4912-9851-51e5a4b0b0c5",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "xenagarage <shnsenanur@gmail.com>"
+    }
+  }
+}
