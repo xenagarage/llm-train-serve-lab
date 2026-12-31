@@ -9,23 +9,48 @@ import llm_lab
 from llm_lab import cli
 
 
-@pytest.mark.parametrize(("check", "good", "value"), [
-    (cli.positive_int, "3", 3), (cli.non_negative_int, "0", 0), (cli.positive_float, "2e-4", 2e-4),
-    (cli.fraction, "1", 1.0), (cli.fraction, "0.1", 0.1), (cli.probability, "0", 0.0), (cli.port, "8001", 8001),
-    (cli.http_url, "http://localhost:8000/v1/", "http://localhost:8000/v1"),
-    (cli.http_url, "https://example.test/v1", "https://example.test/v1"),
-])
+@pytest.mark.parametrize(
+    ("check", "good", "value"),
+    [
+        (cli.positive_int, "3", 3),
+        (cli.non_negative_int, "0", 0),
+        (cli.positive_float, "2e-4", 2e-4),
+        (cli.fraction, "1", 1.0),
+        (cli.fraction, "0.1", 0.1),
+        (cli.probability, "0", 0.0),
+        (cli.port, "8001", 8001),
+        (cli.http_url, "http://localhost:8000/v1/", "http://localhost:8000/v1"),
+        (cli.http_url, "https://example.test/v1", "https://example.test/v1"),
+    ],
+)
 def test_validators_accept(check, good: str, value: object) -> None:  # type: ignore[no-untyped-def]
     assert check(good) == value
 
 
-@pytest.mark.parametrize(("check", "bad"), [
-    (cli.positive_int, "0"), (cli.positive_int, "-1"), (cli.positive_int, "1.5"), (cli.positive_int, "x"),
-    (cli.non_negative_int, "-1"), (cli.positive_float, "0"), (cli.positive_float, "-2"), (cli.positive_float, "nan"),
-    (cli.positive_float, "inf"), (cli.positive_float, "abc"), (cli.fraction, "0"), (cli.fraction, "1.01"),
-    (cli.probability, "1"), (cli.probability, "-0.1"), (cli.port, "0"), (cli.port, "70000"),
-    (cli.http_url, "localhost:8000"), (cli.http_url, "ftp://x"), (cli.http_url, "http://"),
-])
+@pytest.mark.parametrize(
+    ("check", "bad"),
+    [
+        (cli.positive_int, "0"),
+        (cli.positive_int, "-1"),
+        (cli.positive_int, "1.5"),
+        (cli.positive_int, "x"),
+        (cli.non_negative_int, "-1"),
+        (cli.positive_float, "0"),
+        (cli.positive_float, "-2"),
+        (cli.positive_float, "nan"),
+        (cli.positive_float, "inf"),
+        (cli.positive_float, "abc"),
+        (cli.fraction, "0"),
+        (cli.fraction, "1.01"),
+        (cli.probability, "1"),
+        (cli.probability, "-0.1"),
+        (cli.port, "0"),
+        (cli.port, "70000"),
+        (cli.http_url, "localhost:8000"),
+        (cli.http_url, "ftp://x"),
+        (cli.http_url, "http://"),
+    ],
+)
 def test_validators_reject(check, bad: str) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(argparse.ArgumentTypeError):
         check(bad)

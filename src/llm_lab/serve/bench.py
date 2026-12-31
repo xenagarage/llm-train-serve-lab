@@ -62,10 +62,16 @@ def _is_local(base_url: str) -> bool:
 
 async def one_request(client: httpx.AsyncClient, args: argparse.Namespace, messages: list[Message]) -> Result:
     """Send one streaming chat request and time its first token, token gaps and total duration."""
-    body = {"model": args.model, "messages": messages, "max_tokens": args.max_tokens,
-            "temperature": 0, "stream": True, "stream_options": {"include_usage": True}}
+    body = {
+        "model": args.model,
+        "messages": messages,
+        "max_tokens": args.max_tokens,
+        "temperature": 0,
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    }
     if args.ignore_eos:
-        body["ignore_eos"] = True   # vLLM extension: fixed output length, for fair comparisons
+        body["ignore_eos"] = True  # vLLM extension: fixed output length, for fair comparisons
     t0 = time.perf_counter()
     first = last = None
     itls: list[float] = []
@@ -98,9 +104,14 @@ async def one_request(client: httpx.AsyncClient, args: argparse.Namespace, messa
     return Result(True, ttft=first - t0, e2e=end - t0, itls=itls, out_tokens=usage_tokens or chunks)
 
 
-async def first_model_id(base_url: str, headers: dict[str, str], *, tries: int = LOOKUP_TRIES,
-                         timeout: float = LOOKUP_TIMEOUT_S,
-                         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> str:
+async def first_model_id(
+    base_url: str,
+    headers: dict[str, str],
+    *,
+    tries: int = LOOKUP_TRIES,
+    timeout: float = LOOKUP_TIMEOUT_S,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> str:
     """Ask the server which models it serves and return the first id.
 
     Network errors and HTTP 5xx are retried up to `tries` times with a pause of 1 s, 2 s, ...
@@ -121,8 +132,10 @@ async def first_model_id(base_url: str, headers: dict[str, str], *, tries: int =
             if attempt < tries:
                 log.warning("model lookup %s failed (%s), try %d of %d", url, problem, attempt, tries)
                 await sleep(float(attempt))
-    raise BenchError(f"could not list models at {url} after {tries} tries: {problem}. "
-                     "Is the server running? Pass --model to skip the lookup.")
+    raise BenchError(
+        f"could not list models at {url} after {tries} tries: {problem}. "
+        "Is the server running? Pass --model to skip the lookup."
+    )
 
 
 def _model_id_from(r: httpx.Response, url: str) -> str:
@@ -177,11 +190,18 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--base-url", type=http_url, default=os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL),
-                   help=f"OpenAI-compatible base URL (default: ${BASE_URL_ENV} or {DEFAULT_BASE_URL})")
+    p.add_argument(
+        "--base-url",
+        type=http_url,
+        default=os.environ.get(BASE_URL_ENV, DEFAULT_BASE_URL),
+        help=f"OpenAI-compatible base URL (default: ${BASE_URL_ENV} or {DEFAULT_BASE_URL})",
+    )
     p.add_argument("--model", default=None, help="defaults to the first model the server lists")
-    p.add_argument("--api-key", default=os.environ.get(API_KEY_ENV),
-                   help=f"bearer token, if the server needs one (default: ${API_KEY_ENV})")
+    p.add_argument(
+        "--api-key",
+        default=os.environ.get(API_KEY_ENV),
+        help=f"bearer token, if the server needs one (default: ${API_KEY_ENV})",
+    )
     p.add_argument("--mode", choices=list(MODES), default="short")
     p.add_argument("--system-tokens", type=positive_int, default=2000, help="size of the long system prompt")
     p.add_argument("--concurrency", type=positive_int, default=8)
@@ -192,10 +212,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--label", default="")
     p.add_argument("--save", default="serve_results.jsonl", help="append the summary to this file; '' to skip")
     p.add_argument("--seed", type=int, default=0, help="seeds the choice of questions and customer ids")
-    p.add_argument("--timeout", type=positive_float, default=600.0,
-                   help="seconds allowed for each phase of a request: connect, write, each read (default: 600)")
-    p.add_argument("--lookup-tries", type=positive_int, default=LOOKUP_TRIES,
-                   help="tries for the model lookup that runs when --model is not given (default: 3)")
+    p.add_argument(
+        "--timeout",
+        type=positive_float,
+        default=600.0,
+        help="seconds allowed for each phase of a request: connect, write, each read (default: 600)",
+    )
+    p.add_argument(
+        "--lookup-tries",
+        type=positive_int,
+        default=LOOKUP_TRIES,
+        help="tries for the model lookup that runs when --model is not given (default: 3)",
+    )
     add_common_args(p)
     return p
 

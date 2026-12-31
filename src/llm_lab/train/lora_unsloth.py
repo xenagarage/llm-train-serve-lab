@@ -50,7 +50,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             model,
             r=args.rank,
             lora_alpha=args.alpha or args.rank,
-            lora_dropout=args.dropout,   # 0 enables Unsloth's fastest path
+            lora_dropout=args.dropout,  # 0 enables Unsloth's fastest path
             target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
             # "unsloth" = async offload of activations to CPU RAM (less memory, little slowdown)
             use_gradient_checkpointing="unsloth" if args.grad_ckpt else False,
@@ -61,12 +61,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         train_ds, eval_ds = load_datasets(args.data, args.eval_data)
 
     # Unsloth already set up gradient checkpointing on the model, so the trainer must not do it again.
-    cfg = build_sft_config(args, out_dir, precision, grad_ckpt_in_trainer=False,
-                           has_eval=eval_ds is not None)
+    cfg = build_sft_config(args, out_dir, precision, grad_ckpt_in_trainer=False, has_eval=eval_ds is not None)
 
     with timer.phase("setup"):
-        trainer = SFTTrainer(model=model, args=cfg, train_dataset=train_ds, eval_dataset=eval_ds,
-                             processing_class=tokenizer)
+        trainer = SFTTrainer(
+            model=model, args=cfg, train_dataset=train_ds, eval_dataset=eval_ds, processing_class=tokenizer
+        )
 
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()

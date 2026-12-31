@@ -47,20 +47,25 @@ def request_problem(req: Any) -> str | None:
     if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or max_tokens < 1:
         return "'max_tokens' must be a whole number of at least 1"
     temperature = req.get("temperature", 0)
-    if temperature is not None and (isinstance(temperature, bool) or not isinstance(temperature, (int, float))
-                                    or temperature < 0):
+    if temperature is not None and (
+        isinstance(temperature, bool) or not isinstance(temperature, (int, float)) or temperature < 0
+    ):
         return "'temperature' must be a number of at least 0"
     return None
 
 
-def format_chunk(req_id: str, model_name: str, content: str | None, finish: str | None = None,
-                 usage: dict[str, int] | None = None) -> str:
+def format_chunk(
+    req_id: str, model_name: str, content: str | None, finish: str | None = None, usage: dict[str, int] | None = None
+) -> str:
     """One server-sent event in the OpenAI streaming format: a content delta, a finish marker or usage."""
     body: dict[str, Any] = {
-        "id": req_id, "object": "chat.completion.chunk", "created": int(time.time()),
+        "id": req_id,
+        "object": "chat.completion.chunk",
+        "created": int(time.time()),
         "model": model_name,
-        "choices": [] if usage else [{"index": 0, "delta": {"content": content} if content else {},
-                                      "finish_reason": finish}],
+        "choices": []
+        if usage
+        else [{"index": 0, "delta": {"content": content} if content else {}, "finish_reason": finish}],
     }
     if usage:
         body["usage"] = usage
@@ -74,7 +79,7 @@ def create_app(state: dict[str, Any]) -> Any:
     from transformers import TextIteratorStreamer
 
     app = FastAPI()
-    lock = asyncio.Lock()   # the bottleneck, on purpose
+    lock = asyncio.Lock()  # the bottleneck, on purpose
 
     def chunk(content: str | None, finish: str | None = None, usage: dict[str, int] | None = None) -> str:
         return format_chunk(state["req_id"], state["name"], content, finish, usage)
@@ -89,23 +94,36 @@ def create_app(state: dict[str, Any]) -> Any:
         if problem:
             return JSONResponse({"error": {"message": problem, "type": "invalid_request_error"}}, status_code=400)
         tok, model = state["tok"], state["model"]
-        inputs = tok.apply_chat_template(req["messages"], add_generation_prompt=True,
-                                         return_tensors="pt", return_dict=True).to(model.device)
+        inputs = tok.apply_chat_template(
+            req["messages"], add_generation_prompt=True, return_tensors="pt", return_dict=True
+        ).to(model.device)
         prompt_len = inputs["input_ids"].shape[1]
-        gen_kwargs = dict(**inputs, max_new_tokens=req.get("max_tokens", 256),
-                          do_sample=req.get("temperature", 0) > 0, temperature=req.get("temperature") or None)
+        gen_kwargs = dict(
+            **inputs,
+            max_new_tokens=req.get("max_tokens", 256),
+            do_sample=req.get("temperature", 0) > 0,
+            temperature=req.get("temperature") or None,
+        )
 
         if not req.get("stream"):
             async with lock:
                 out = await asyncio.to_thread(model.generate, **gen_kwargs)
             new = out[0, prompt_len:]
-            return JSONResponse({
-                "id": str(uuid.uuid4()), "object": "chat.completion", "model": state["name"],
-                "choices": [{"index": 0, "message": {"role": "assistant",
-                                                     "content": tok.decode(new, skip_special_tokens=True)},
-                             "finish_reason": "stop"}],
-                "usage": {"prompt_tokens": prompt_len, "completion_tokens": len(new)},
-            })
+            return JSONResponse(
+                {
+                    "id": str(uuid.uuid4()),
+                    "object": "chat.completion",
+                    "model": state["name"],
+                    "choices": [
+                        {
+                            "index": 0,
+                            "message": {"role": "assistant", "content": tok.decode(new, skip_special_tokens=True)},
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "usage": {"prompt_tokens": prompt_len, "completion_tokens": len(new)},
+                }
+            )
 
         async def stream() -> AsyncIterator[str]:
             async with lock:
@@ -139,8 +157,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--port", type=port, default=8001)
-    p.add_argument("--host", default="127.0.0.1",
-                   help="use 0.0.0.0 only on a trusted network; there is no authentication")
+    p.add_argument(
+        "--host", default="127.0.0.1", help="use 0.0.0.0 only on a trusted network; there is no authentication"
+    )
     add_common_args(p)
     return p
 
@@ -157,9 +176,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     dtype = torch.bfloat16 if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else torch.float16
     log.info("loading %s as %s on %s:%d", args.model, dtype, args.host, args.port)
     state: dict[str, Any] = dict(
-        name=args.model, req_id="",
+        name=args.model,
+        req_id="",
         tok=AutoTokenizer.from_pretrained(args.model),
-        model=AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype, device_map="auto").eval())
+        model=AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype, device_map="auto").eval(),
+    )
     uvicorn.run(create_app(state), host=args.host, port=args.port)
 
 

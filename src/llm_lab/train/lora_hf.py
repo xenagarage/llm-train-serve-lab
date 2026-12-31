@@ -37,12 +37,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     timer = PhaseTimer()
     log.info("precision=%s  run_dir=%s", precision, out_dir)
 
-    with timer.phase("load"):   # includes the download on a fresh machine
+    with timer.phase("load"):  # includes the download on a fresh machine
         quant = None
         if args.load_in_4bit:
-            quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                       bnb_4bit_compute_dtype=torch_dtype(precision),
-                                       bnb_4bit_use_double_quant=True)
+            quant = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_compute_dtype=torch_dtype(precision),
+                bnb_4bit_use_double_quant=True,
+            )
         tokenizer = AutoTokenizer.from_pretrained(args.model)
         model = AutoModelForCausalLM.from_pretrained(
             args.model,
@@ -64,12 +67,17 @@ def main(argv: Sequence[str] | None = None) -> None:
         target_modules="all-linear",
         task_type="CAUSAL_LM",
     )
-    cfg = build_sft_config(args, out_dir, precision, grad_ckpt_in_trainer=args.grad_ckpt,
-                           has_eval=eval_ds is not None)
+    cfg = build_sft_config(args, out_dir, precision, grad_ckpt_in_trainer=args.grad_ckpt, has_eval=eval_ds is not None)
 
-    with timer.phase("setup"):   # tokenization + packing happen here
-        trainer = SFTTrainer(model=model, args=cfg, train_dataset=train_ds, eval_dataset=eval_ds,
-                             processing_class=tokenizer, peft_config=lora)
+    with timer.phase("setup"):  # tokenization + packing happen here
+        trainer = SFTTrainer(
+            model=model,
+            args=cfg,
+            train_dataset=train_ds,
+            eval_dataset=eval_ds,
+            processing_class=tokenizer,
+            peft_config=lora,
+        )
         trainer.model.print_trainable_parameters()
 
     if torch.cuda.is_available():
@@ -77,7 +85,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     with timer.phase("train"):
         trainer.train(resume_from_checkpoint=args.resume and has_checkpoint(out_dir))
 
-    trainer.save_model(str(out_dir / "final"))   # LoRA adapter only (a few MB)
+    trainer.save_model(str(out_dir / "final"))  # LoRA adapter only (a few MB)
     report(timer, trainer, args, out_dir, SCRIPT, precision)
 
 

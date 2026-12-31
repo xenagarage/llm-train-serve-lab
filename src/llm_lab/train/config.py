@@ -44,8 +44,9 @@ def has_checkpoint(path: Path) -> bool:
     return any(path.glob("checkpoint-*"))
 
 
-def sft_kwargs(args: argparse.Namespace, out_dir: Path, precision: str, *, grad_ckpt_in_trainer: bool,
-               has_eval: bool) -> dict[str, Any]:
+def sft_kwargs(
+    args: argparse.Namespace, out_dir: Path, precision: str, *, grad_ckpt_in_trainer: bool, has_eval: bool
+) -> dict[str, Any]:
     """The keyword arguments both commands pass to trl.SFTConfig."""
     return dict(
         output_dir=str(out_dir),
@@ -74,9 +75,11 @@ def sft_kwargs(args: argparse.Namespace, out_dir: Path, precision: str, *, grad_
     )
 
 
-def build_sft_config(args: argparse.Namespace, out_dir: Path, precision: str, *, grad_ckpt_in_trainer: bool,
-                     has_eval: bool) -> Any:
+def build_sft_config(
+    args: argparse.Namespace, out_dir: Path, precision: str, *, grad_ckpt_in_trainer: bool, has_eval: bool
+) -> Any:
     from trl import SFTConfig
 
-    return SFTConfig(**sft_kwargs(args, out_dir, precision, grad_ckpt_in_trainer=grad_ckpt_in_trainer,
-                                  has_eval=has_eval))
+    return SFTConfig(
+        **sft_kwargs(args, out_dir, precision, grad_ckpt_in_trainer=grad_ckpt_in_trainer, has_eval=has_eval)
+    )

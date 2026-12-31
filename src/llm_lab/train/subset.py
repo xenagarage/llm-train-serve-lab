@@ -42,6 +42,7 @@ def load_rows(spec: str, split: str) -> list[dict]:
     if spec.endswith((".jsonl", ".json")):
         return read_jsonl(spec)
     from datasets import load_dataset  # only needed for Hub datasets
+
     return [dict(r) for r in load_dataset(spec, split=split)]
 
 
@@ -53,7 +54,7 @@ def stratified_sample(rows: list[dict], n: int, key: str | None, rng: random.Ran
         groups[str(r.get(key))].append(r)
     picked: list[dict] = []
     for _, items in sorted(groups.items()):
-        k = max(1, round(n * len(items) / len(rows)))   # keep proportions, at least 1 per group
+        k = max(1, round(n * len(items) / len(rows)))  # keep proportions, at least 1 per group
         picked.extend(rng.sample(items, min(k, len(items))))
     rng.shuffle(picked)
     return picked[:n] if len(picked) > n else picked
@@ -62,6 +63,7 @@ def stratified_sample(rows: list[dict], n: int, key: str | None, rng: random.Ran
 def token_length_fn(tokenizer_id: str | None) -> tuple[Callable[[Messages], int], str]:
     if tokenizer_id:
         from transformers import AutoTokenizer
+
         tok = AutoTokenizer.from_pretrained(tokenizer_id)
         return lambda msgs: len(tok.apply_chat_template(msgs, tokenize=True)), "tokens"
     # ~4 characters per token for English text: fine for a first look
@@ -106,8 +108,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     rows = [r for r in loaded if r.get("messages")]
     log.info("loaded %d conversations from %s", len(rows), args.dataset)
     if not rows:
-        raise SystemExit(f"error: {args.dataset}: no rows with a non-empty 'messages' field "
-                         f"({len(loaded)} rows read)")
+        raise SystemExit(f"error: {args.dataset}: no rows with a non-empty 'messages' field ({len(loaded)} rows read)")
     if args.stratify and not any(args.stratify in r for r in rows):
         raise SystemExit(f"error: --stratify {args.stratify}: no row has that field")
 

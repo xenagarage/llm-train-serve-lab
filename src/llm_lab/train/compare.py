@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Print every run in runs/results.jsonl as a comparison table (no dependencies).
 
-    python train/compare_runs.py
-    python train/compare_runs.py --file /workspace/runs/results.jsonl
+python train/compare_runs.py
+python train/compare_runs.py --file /workspace/runs/results.jsonl
 """
 
 from __future__ import annotations
@@ -15,8 +15,22 @@ from typing import Any
 from llm_lab.cli import add_common_args, setup_logging
 from llm_lab.jsonl import JsonlError, read_jsonl
 
-COLS = ["run", "script", "gpu", "precision", "4bit", "packing", "batch", "grad_accum", "max_length",
-        "load_s", "train_s", "tokens_per_s", "peak_mem_GB", "final_loss"]
+COLS = [
+    "run",
+    "script",
+    "gpu",
+    "precision",
+    "4bit",
+    "packing",
+    "batch",
+    "grad_accum",
+    "max_length",
+    "load_s",
+    "train_s",
+    "tokens_per_s",
+    "peak_mem_GB",
+    "final_loss",
+]
 
 
 def format_table(rows: list[dict[str, Any]]) -> list[str]:

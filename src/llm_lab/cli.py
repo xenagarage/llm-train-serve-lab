@@ -85,13 +85,16 @@ def _to_float(text: str) -> float:
 def add_common_args(parser: argparse.ArgumentParser) -> None:
     """Add --log-level and --version, the two flags every command has."""
     env_level = os.environ.get(LOG_LEVEL_ENV, "INFO").upper()
-    parser.add_argument("--log-level", choices=LOG_LEVELS, type=str.upper,
-                        default=env_level if env_level in LOG_LEVELS else "INFO",
-                        help=f"diagnostics written to stderr (default: INFO, or ${LOG_LEVEL_ENV})")
+    parser.add_argument(
+        "--log-level",
+        choices=LOG_LEVELS,
+        type=str.upper,
+        default=env_level if env_level in LOG_LEVELS else "INFO",
+        help=f"diagnostics written to stderr (default: INFO, or ${LOG_LEVEL_ENV})",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
 
 
 def setup_logging(level: str) -> None:
-    logging.basicConfig(level=getattr(logging, level), format="%(levelname)s %(name)s: %(message)s",
-                        stream=sys.stderr)
+    logging.basicConfig(level=getattr(logging, level), format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr)
     logging.getLogger("llm_lab").setLevel(getattr(logging, level))

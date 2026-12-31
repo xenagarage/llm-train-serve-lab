@@ -36,7 +36,7 @@ class FakeChatServer:
             return httpx.Response(200, json={"object": "list", "data": [{"id": MODEL_ID, "object": "model"}]})
         body = json.loads(request.content)
         self.requests.append(body)
-        n = len(self.requests)   # 1 is the warm-up request
+        n = len(self.requests)  # 1 is the warm-up request
         if n == 3:
             return httpx.Response(500, text="boom")
         lines = [": keep-alive comment\n\n"]
@@ -50,7 +50,25 @@ class FakeChatServer:
         return httpx.Response(200, headers={"content-type": "text/event-stream"}, text="".join(lines))
 
 
-BENCH_ARGV = ["--base-url", "http://fake.test/v1", "--concurrency", "1", "--requests", "7", "--mode", "static-first",
-              "--system-tokens", "300", "--max-tokens", "16", "--slo-ttft", "1500", "--label", "golden",
-              "--ignore-eos", "--seed", "3"]
+BENCH_ARGV = [
+    "--base-url",
+    "http://fake.test/v1",
+    "--concurrency",
+    "1",
+    "--requests",
+    "7",
+    "--mode",
+    "static-first",
+    "--system-tokens",
+    "300",
+    "--max-tokens",
+    "16",
+    "--slo-ttft",
+    "1500",
+    "--label",
+    "golden",
+    "--ignore-eos",
+    "--seed",
+    "3",
+]
 BENCH_CLOCK = [0.25, 0.5, 0.125, 1.0]

@@ -49,11 +49,13 @@ class Recorder:
         self.calls: list[dict[str, Any]] = []
 
     def add(self, name: str, *args: Any, **kwargs: Any) -> None:
-        self.calls.append({
-            "call": name,
-            "args": [normalise(a) for a in args],
-            "kwargs": {k: normalise(v) for k, v in sorted(kwargs.items())},
-        })
+        self.calls.append(
+            {
+                "call": name,
+                "args": [normalise(a) for a in args],
+                "kwargs": {k: normalise(v) for k, v in sorted(kwargs.items())},
+            }
+        )
 
 
 class FakeClock:
@@ -113,8 +115,9 @@ class FakeTrainer(Fake):
         self._rec.add("SFTTrainer.save_model", path)
 
 
-def build_modules(rec: Recorder, *, cuda: bool, bf16: bool, dataset_columns: tuple[str, ...] | None = None
-                  ) -> dict[str, types.ModuleType]:
+def build_modules(
+    rec: Recorder, *, cuda: bool, bf16: bool, dataset_columns: tuple[str, ...] | None = None
+) -> dict[str, types.ModuleType]:
     torch = types.ModuleType("torch")
     torch.bfloat16 = Fake("torch.bfloat16")
     torch.float16 = Fake("torch.float16")
@@ -132,13 +135,16 @@ def build_modules(rec: Recorder, *, cuda: bool, bf16: bool, dataset_columns: tup
         def call(*args: Any, **kwargs: Any) -> Any:
             rec.add(name, *args, **kwargs)
             return result() if callable(result) else result
+
         return call
 
     transformers = types.ModuleType("transformers")
     transformers.AutoTokenizer = SimpleNamespace(
-        from_pretrained=recording("AutoTokenizer.from_pretrained", lambda: FakeSavable("tokenizer", rec)))
+        from_pretrained=recording("AutoTokenizer.from_pretrained", lambda: FakeSavable("tokenizer", rec))
+    )
     transformers.AutoModelForCausalLM = SimpleNamespace(
-        from_pretrained=recording("AutoModelForCausalLM.from_pretrained", lambda: Fake("hf_model")))
+        from_pretrained=recording("AutoModelForCausalLM.from_pretrained", lambda: Fake("hf_model"))
+    )
     transformers.BitsAndBytesConfig = recording("BitsAndBytesConfig", lambda: Fake("bnb_config"))
 
     peft = types.ModuleType("peft")
@@ -172,11 +178,18 @@ def build_modules(rec: Recorder, *, cuda: bool, bf16: bool, dataset_columns: tup
         rec.add("FastLanguageModel.get_peft_model", model, **kwargs)
         return FakeSavable("unsloth_peft_model", rec)
 
-    unsloth.FastLanguageModel = SimpleNamespace(from_pretrained=unsloth_from_pretrained,
-                                                get_peft_model=unsloth_get_peft_model)
+    unsloth.FastLanguageModel = SimpleNamespace(
+        from_pretrained=unsloth_from_pretrained, get_peft_model=unsloth_get_peft_model
+    )
 
-    return {"torch": torch, "transformers": transformers, "peft": peft, "trl": trl,
-            "datasets": datasets, "unsloth": unsloth}
+    return {
+        "torch": torch,
+        "transformers": transformers,
+        "peft": peft,
+        "trl": trl,
+        "datasets": datasets,
+        "unsloth": unsloth,
+    }
 
 
 class FakeFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
@@ -186,8 +199,9 @@ class FakeFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
         self.modules = modules
         self.order: list[str] = []
 
-    def find_spec(self, fullname: str, path: Sequence[str] | None = None,
-                  target: types.ModuleType | None = None) -> importlib.machinery.ModuleSpec | None:
+    def find_spec(
+        self, fullname: str, path: Sequence[str] | None = None, target: types.ModuleType | None = None
+    ) -> importlib.machinery.ModuleSpec | None:
         if fullname in self.modules:
             return importlib.util.spec_from_loader(fullname, self)
         return None
@@ -202,33 +216,118 @@ class FakeFinder(importlib.abc.MetaPathFinder, importlib.abc.Loader):
 
 # Scenarios shared by the golden capture and the tests. Paths are relative to a temp cwd.
 SCENARIOS: list[dict[str, Any]] = [
-    {"name": "hf-defaults-bf16", "script": "hf", "cuda": True, "bf16": True,
-     "clock": [0.0, 5.0, 0.0, 1.0, 0.0, 0.5, 0.0, 10.0],
-     "argv": ["--data", "data/subset.jsonl", "--max-steps", "60", "--run-name", "hf-base", "--output-root", "runs"],
-     "mkdirs": []},
-    {"name": "hf-t4-4bit-resume", "script": "hf", "cuda": True, "bf16": False,
-     "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 20.0],
-     "argv": ["--data", "data/subset.jsonl", "--eval-data", "data/subset_eval.jsonl", "--load-in-4bit",
-              "--no-packing", "--resume", "--run-name", "crashy", "--output-root", "runs", "--save-steps", "25",
-              "--batch", "16", "--grad-accum", "1", "--max-length", "512", "--epochs", "2", "--lr", "1e-4"],
-     "mkdirs": ["runs/crashy/checkpoint-25"]},
-    {"name": "hf-cpu-forced-bf16", "script": "hf", "cuda": False, "bf16": False,
-     "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 4.0],
-     "argv": ["--data", "some-org/some-dataset", "--precision", "bf16", "--no-grad-ckpt", "--rank", "8",
-              "--alpha", "32", "--dropout", "0.05", "--output-root", "runs", "--model", "google/gemma-3-4b-it",
-              "--seed", "7"],
-     "mkdirs": []},
-    {"name": "unsloth-defaults-bf16", "script": "unsloth", "cuda": True, "bf16": True,
-     "clock": [0.0, 5.0, 0.0, 1.0, 0.0, 0.5, 0.0, 10.0],
-     "argv": ["--data", "data/subset.jsonl", "--max-steps", "60", "--run-name", "unsloth-base",
-              "--output-root", "runs"],
-     "mkdirs": []},
-    {"name": "unsloth-t4-4bit-resume-no-checkpoint", "script": "unsloth", "cuda": True, "bf16": False,
-     "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 20.0],
-     "argv": ["--data", "data/subset.jsonl", "--eval-data", "data/subset_eval.jsonl", "--load-in-4bit",
-              "--no-grad-ckpt", "--resume", "--run-name", "crashy2", "--output-root", "runs", "--rank", "32",
-              "--precision", "fp16"],
-     "mkdirs": []},
+    {
+        "name": "hf-defaults-bf16",
+        "script": "hf",
+        "cuda": True,
+        "bf16": True,
+        "clock": [0.0, 5.0, 0.0, 1.0, 0.0, 0.5, 0.0, 10.0],
+        "argv": ["--data", "data/subset.jsonl", "--max-steps", "60", "--run-name", "hf-base", "--output-root", "runs"],
+        "mkdirs": [],
+    },
+    {
+        "name": "hf-t4-4bit-resume",
+        "script": "hf",
+        "cuda": True,
+        "bf16": False,
+        "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 20.0],
+        "argv": [
+            "--data",
+            "data/subset.jsonl",
+            "--eval-data",
+            "data/subset_eval.jsonl",
+            "--load-in-4bit",
+            "--no-packing",
+            "--resume",
+            "--run-name",
+            "crashy",
+            "--output-root",
+            "runs",
+            "--save-steps",
+            "25",
+            "--batch",
+            "16",
+            "--grad-accum",
+            "1",
+            "--max-length",
+            "512",
+            "--epochs",
+            "2",
+            "--lr",
+            "1e-4",
+        ],
+        "mkdirs": ["runs/crashy/checkpoint-25"],
+    },
+    {
+        "name": "hf-cpu-forced-bf16",
+        "script": "hf",
+        "cuda": False,
+        "bf16": False,
+        "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 4.0],
+        "argv": [
+            "--data",
+            "some-org/some-dataset",
+            "--precision",
+            "bf16",
+            "--no-grad-ckpt",
+            "--rank",
+            "8",
+            "--alpha",
+            "32",
+            "--dropout",
+            "0.05",
+            "--output-root",
+            "runs",
+            "--model",
+            "google/gemma-3-4b-it",
+            "--seed",
+            "7",
+        ],
+        "mkdirs": [],
+    },
+    {
+        "name": "unsloth-defaults-bf16",
+        "script": "unsloth",
+        "cuda": True,
+        "bf16": True,
+        "clock": [0.0, 5.0, 0.0, 1.0, 0.0, 0.5, 0.0, 10.0],
+        "argv": [
+            "--data",
+            "data/subset.jsonl",
+            "--max-steps",
+            "60",
+            "--run-name",
+            "unsloth-base",
+            "--output-root",
+            "runs",
+        ],
+        "mkdirs": [],
+    },
+    {
+        "name": "unsloth-t4-4bit-resume-no-checkpoint",
+        "script": "unsloth",
+        "cuda": True,
+        "bf16": False,
+        "clock": [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 20.0],
+        "argv": [
+            "--data",
+            "data/subset.jsonl",
+            "--eval-data",
+            "data/subset_eval.jsonl",
+            "--load-in-4bit",
+            "--no-grad-ckpt",
+            "--resume",
+            "--run-name",
+            "crashy2",
+            "--output-root",
+            "runs",
+            "--rank",
+            "32",
+            "--precision",
+            "fp16",
+        ],
+        "mkdirs": [],
+    },
 ]
 
 FIXED_STRFTIME = "20260101-000000"

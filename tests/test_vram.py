@@ -23,8 +23,13 @@ def test_output_matches_the_original_script(golden: Any, capsys: pytest.CaptureF
 
 def test_launcher_script_runs_from_a_checkout(golden: Any, repo: Path) -> None:
     case = golden("vram_cases.json")[0]
-    done = subprocess.run([sys.executable, str(repo / "tools" / "vram_estimator.py"), *case["args"]],
-                          capture_output=True, text=True, check=True, cwd=repo)
+    done = subprocess.run(
+        [sys.executable, str(repo / "tools" / "vram_estimator.py"), *case["args"]],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=repo,
+    )
     assert done.stdout == case["stdout"]
 
 
@@ -58,7 +63,9 @@ def test_generic_arch_guesses_a_shape_from_the_parameter_count() -> None:
     assert vram.generic_arch(0.01, 1000).hidden == 1024
 
 
-@pytest.mark.parametrize(("ratio", "verdict"), [(0.5, "fits comfortably"), (0.8, "fits, but tight"), (0.95, "probably OOM")])
+@pytest.mark.parametrize(
+    ("ratio", "verdict"), [(0.5, "fits comfortably"), (0.8, "fits, but tight"), (0.95, "probably OOM")]
+)
 def test_gpu_verdict_thresholds(ratio: float, verdict: str) -> None:
     line, _ = vram.gpu_verdict(ratio * 16 * GB, "T4", "serve")
     assert line.endswith(verdict)
@@ -71,17 +78,20 @@ def test_gpu_verdict_notes_depend_on_mode() -> None:
     assert vram.gpu_verdict(2 * GB, "T4", "lora")[1][0].endswith("(tip 3).")
 
 
-@pytest.mark.parametrize("argv", [
-    [],
-    ["--model", "gemma-3-4b", "--params", "7"],
-    ["--model", "gemma-3-4b", "--batch", "0"],
-    ["--model", "gemma-3-4b", "--seq", "-5"],
-    ["--model", "gemma-3-4b", "--rank", "1.5"],
-    ["--params", "0"],
-    ["--params", "nan"],
-    ["--model", "gemma-9"],
-    ["--model", "gemma-3-4b", "--gpu", "TI-84"],
-])
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [],
+        ["--model", "gemma-3-4b", "--params", "7"],
+        ["--model", "gemma-3-4b", "--batch", "0"],
+        ["--model", "gemma-3-4b", "--seq", "-5"],
+        ["--model", "gemma-3-4b", "--rank", "1.5"],
+        ["--params", "0"],
+        ["--params", "nan"],
+        ["--model", "gemma-9"],
+        ["--model", "gemma-3-4b", "--gpu", "TI-84"],
+    ],
+)
 def test_invalid_arguments_exit_with_code_2(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         vram.main(argv)

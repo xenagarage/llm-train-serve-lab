@@ -77,9 +77,11 @@ def summary_args(**overrides: Any) -> argparse.Namespace:
 
 
 def test_summary_counts_only_successful_requests() -> None:
-    results = [metrics.Result(True, ttft=0.2, e2e=1.0, itls=[0.1, 0.3], out_tokens=10),
-               metrics.Result(True, ttft=0.4, e2e=2.0, itls=[0.2], out_tokens=30),
-               metrics.Result(False, error="HTTP 500")]
+    results = [
+        metrics.Result(True, ttft=0.2, e2e=1.0, itls=[0.1, 0.3], out_tokens=10),
+        metrics.Result(True, ttft=0.4, e2e=2.0, itls=[0.2], out_tokens=30),
+        metrics.Result(False, error="HTTP 500"),
+    ]
     summary = metrics.summarize(results, wall=4.0, args=summary_args())
     assert (summary["requests_ok"], summary["errors"]) == (2, 1)
     assert (summary["req_per_s"], summary["out_tok_per_s"], summary["mean_out_tokens"]) == (0.5, 10.0, 20.0)
@@ -89,15 +91,23 @@ def test_summary_counts_only_successful_requests() -> None:
 
 
 def test_goodput_counts_requests_within_the_ttft_slo() -> None:
-    results = [metrics.Result(True, ttft=0.2, e2e=1.0, out_tokens=1), metrics.Result(True, ttft=0.9, e2e=1.0, out_tokens=1)]
+    results = [
+        metrics.Result(True, ttft=0.2, e2e=1.0, out_tokens=1),
+        metrics.Result(True, ttft=0.9, e2e=1.0, out_tokens=1),
+    ]
     summary = metrics.summarize(results, wall=2.0, args=summary_args(slo_ttft=500.0))
     assert (summary["goodput_req_per_s"], summary["slo_ttft_ms"]) == (0.5, 500.0)
 
 
 def test_full_run_matches_the_original_script(
-        golden: Any, server: fake_openai.FakeChatServer, fake_clock: Any, tmp_path: Path,
-        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
-        caplog: pytest.LogCaptureFixture) -> None:
+    golden: Any,
+    server: fake_openai.FakeChatServer,
+    fake_clock: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     expected = golden("bench.json")["run"]
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(time, "time_ns", lambda: FIXED_NS)
@@ -121,8 +131,11 @@ def test_full_run_matches_the_original_script(
 
 
 def test_model_flag_skips_the_lookup_and_key_is_sent_as_bearer(
-        server: fake_openai.FakeChatServer, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-        caplog: pytest.LogCaptureFixture) -> None:
+    server: fake_openai.FakeChatServer,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv(bench.API_KEY_ENV, "test-key")
     monkeypatch.setenv(bench.BASE_URL_ENV, "http://remote.test/v1/")
@@ -174,13 +187,17 @@ def test_model_lookup_retries_network_errors_then_gives_up(monkeypatch: pytest.M
     assert attempts == ["http://fake.test/v1/models"] * 2
 
 
-@pytest.mark.parametrize(("reply", "message"), [
-    (httpx.Response(401, text="no key"), "returned HTTP 401"),
-    (httpx.Response(200, json={"data": []}), "returned no model list"),
-    (httpx.Response(200, text="<html>"), "returned no model list"),
-])
-def test_model_lookup_fails_at_once_on_a_final_answer(reply: httpx.Response, message: str,
-                                                      monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("reply", "message"),
+    [
+        (httpx.Response(401, text="no key"), "returned HTTP 401"),
+        (httpx.Response(200, json={"data": []}), "returned no model list"),
+        (httpx.Response(200, text="<html>"), "returned no model list"),
+    ],
+)
+def test_model_lookup_fails_at_once_on_a_final_answer(
+    reply: httpx.Response, message: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     calls: list[int] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -205,11 +222,21 @@ def test_one_request_reports_transport_errors_as_a_failed_result() -> None:
     assert not result.ok and "ReadTimeout" in result.error
 
 
-@pytest.mark.parametrize("argv", [
-    ["--concurrency", "0"], ["--requests", "0"], ["--max-tokens", "-1"], ["--system-tokens", "0"],
-    ["--slo-ttft", "0"], ["--timeout", "0"], ["--lookup-tries", "0"], ["--base-url", "localhost:8000/v1"],
-    ["--mode", "long"], ["--seed", "x"],
-])
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--concurrency", "0"],
+        ["--requests", "0"],
+        ["--max-tokens", "-1"],
+        ["--system-tokens", "0"],
+        ["--slo-ttft", "0"],
+        ["--timeout", "0"],
+        ["--lookup-tries", "0"],
+        ["--base-url", "localhost:8000/v1"],
+        ["--mode", "long"],
+        ["--seed", "x"],
+    ],
+)
 def test_invalid_arguments_exit_with_code_2(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         bench.main(argv)

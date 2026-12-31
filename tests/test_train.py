@@ -34,8 +34,15 @@ def touch_data_files(argv: list[str]) -> None:
 
 @pytest.mark.parametrize("name", sorted(SCENARIOS))
 def test_run_makes_the_same_library_calls_as_the_original_script(
-        name: str, golden: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_stack: Any, fake_clock: Any,
-        capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture) -> None:
+    name: str,
+    golden: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_stack: Any,
+    fake_clock: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     scenario = SCENARIOS[name]
     expected = next(g for g in golden("train_runs.json") if g["name"] == name)
     monkeypatch.chdir(tmp_path)
@@ -58,7 +65,8 @@ def test_run_makes_the_same_library_calls_as_the_original_script(
 
 
 def test_unsloth_is_imported_before_the_libraries_it_patches(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_stack: Any, fake_clock: Any) -> None:
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_stack: Any, fake_clock: Any
+) -> None:
     scenario = SCENARIOS["unsloth-defaults-bf16"]
     monkeypatch.chdir(tmp_path)
     touch_data_files(scenario["argv"])
@@ -70,16 +78,19 @@ def test_unsloth_is_imported_before_the_libraries_it_patches(
 
 
 def test_package_imports_without_the_gpu_stack(repo: Path) -> None:
-    code = ("import sys; import llm_lab.train.lora_hf, llm_lab.train.lora_unsloth, llm_lab.serve.naive_server, "
-            "llm_lab.serve.bench, llm_lab.train.subset, llm_lab.train.compare, llm_lab.vram; "
-            "heavy = {'torch', 'transformers', 'trl', 'peft', 'datasets', 'unsloth', 'fastapi', 'uvicorn'}; "
-            "print(sorted(heavy & set(sys.modules)))")
+    code = (
+        "import sys; import llm_lab.train.lora_hf, llm_lab.train.lora_unsloth, llm_lab.serve.naive_server, "
+        "llm_lab.serve.bench, llm_lab.train.subset, llm_lab.train.compare, llm_lab.vram; "
+        "heavy = {'torch', 'transformers', 'trl', 'peft', 'datasets', 'unsloth', 'fastapi', 'uvicorn'}; "
+        "print(sorted(heavy & set(sys.modules)))"
+    )
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True, cwd=repo)
     assert done.stdout.strip() == "[]"
 
 
 def test_dataset_without_messages_column_stops_the_run(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_stack: Any, fake_clock: Any) -> None:
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_stack: Any, fake_clock: Any
+) -> None:
     monkeypatch.chdir(tmp_path)
     argv = ["--data", "data/subset.jsonl", "--run-name", "bad-data", "--output-root", "runs"]
     touch_data_files(argv)
@@ -87,8 +98,9 @@ def test_dataset_without_messages_column_stops_the_run(
     fake_clock([0.0, 1.0])
     with pytest.raises(SystemExit) as exit_info:
         importlib.import_module("llm_lab.train.lora_hf").main(argv)
-    assert str(exit_info.value.code) == ("error: data/subset.jsonl: expected a 'messages' column, "
-                                         "got ['prompt', 'completion']")
+    assert str(exit_info.value.code) == (
+        "error: data/subset.jsonl: expected a 'messages' column, got ['prompt', 'completion']"
+    )
     assert "SFTTrainer" not in [c["call"] for c in rec.calls]
 
 
@@ -100,10 +112,27 @@ def test_parser_defaults_are_the_documented_ones(monkeypatch: pytest.MonkeyPatch
     monkeypatch.delenv("RUNS_DIR", raising=False)
     monkeypatch.delenv("LLM_LAB_LOG_LEVEL", raising=False)
     assert vars(parse()) == {
-        "model": "google/gemma-3-1b-it", "data": "data/subset.jsonl", "eval_data": None, "run_name": None,
-        "output_root": "runs", "max_length": 1024, "batch": 4, "grad_accum": 4, "packing": True,
-        "load_in_4bit": False, "grad_ckpt": True, "precision": "auto", "epochs": 1.0, "max_steps": -1, "lr": 2e-4,
-        "rank": 16, "alpha": None, "dropout": 0.0, "save_steps": 50, "resume": False, "seed": 3407,
+        "model": "google/gemma-3-1b-it",
+        "data": "data/subset.jsonl",
+        "eval_data": None,
+        "run_name": None,
+        "output_root": "runs",
+        "max_length": 1024,
+        "batch": 4,
+        "grad_accum": 4,
+        "packing": True,
+        "load_in_4bit": False,
+        "grad_ckpt": True,
+        "precision": "auto",
+        "epochs": 1.0,
+        "max_steps": -1,
+        "lr": 2e-4,
+        "rank": 16,
+        "alpha": None,
+        "dropout": 0.0,
+        "save_steps": 50,
+        "resume": False,
+        "seed": 3407,
         "log_level": "INFO",
     }
 
@@ -113,15 +142,29 @@ def test_output_root_defaults_to_runs_dir_env(monkeypatch: pytest.MonkeyPatch) -
     assert parse().output_root == "/somewhere/persistent"
 
 
-@pytest.mark.parametrize("argv", [
-    ["--batch", "0"], ["--max-length", "-1"], ["--grad-accum", "0"], ["--rank", "0"], ["--alpha", "0"],
-    ["--lr", "0"], ["--epochs", "0"], ["--dropout", "1"], ["--save-steps", "0"], ["--max-steps", "0"],
-    ["--max-steps", "-5"], ["--precision", "fp8"], ["--resume"], ["--data", "missing.jsonl"],
-    ["--data", "org/dataset", "--eval-data", "missing_eval.json"],
-])
-def test_invalid_training_arguments_exit_with_code_2(argv: list[str], tmp_path: Path,
-                                                     monkeypatch: pytest.MonkeyPatch,
-                                                     capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--batch", "0"],
+        ["--max-length", "-1"],
+        ["--grad-accum", "0"],
+        ["--rank", "0"],
+        ["--alpha", "0"],
+        ["--lr", "0"],
+        ["--epochs", "0"],
+        ["--dropout", "1"],
+        ["--save-steps", "0"],
+        ["--max-steps", "0"],
+        ["--max-steps", "-5"],
+        ["--precision", "fp8"],
+        ["--resume"],
+        ["--data", "missing.jsonl"],
+        ["--data", "org/dataset", "--eval-data", "missing_eval.json"],
+    ],
+)
+def test_invalid_training_arguments_exit_with_code_2(
+    argv: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.chdir(tmp_path)
     if "--data" not in argv:
         argv = ["--data", "org/dataset", *argv]
@@ -138,8 +181,13 @@ def test_hub_dataset_ids_are_not_checked_on_disk(tmp_path: Path, monkeypatch: py
 
 
 def test_sft_kwargs_follow_the_flags(tmp_path: Path) -> None:
-    kwargs = config.sft_kwargs(parse("--load-in-4bit", "--batch", "16", "--save-steps", "25"), tmp_path, "fp16",
-                               grad_ckpt_in_trainer=False, has_eval=True)
+    kwargs = config.sft_kwargs(
+        parse("--load-in-4bit", "--batch", "16", "--save-steps", "25"),
+        tmp_path,
+        "fp16",
+        grad_ckpt_in_trainer=False,
+        has_eval=True,
+    )
     assert kwargs["optim"] == "adamw_8bit"
     assert (kwargs["bf16"], kwargs["fp16"]) == (False, True)
     assert (kwargs["eval_strategy"], kwargs["eval_steps"], kwargs["save_steps"]) == ("steps", 25, 25)
@@ -152,10 +200,16 @@ def test_sft_kwargs_follow_the_flags(tmp_path: Path) -> None:
     assert (plain["seed"], plain["save_total_limit"], plain["warmup_steps"], plain["report_to"]) == (3407, 2, 5, "none")
 
 
-@pytest.mark.parametrize(("cuda", "bf16", "choice", "expected"), [
-    (True, True, "auto", "bf16"), (True, False, "auto", "fp16"), (False, True, "auto", "fp16"),
-    (False, False, "bf16", "bf16"), (True, True, "fp16", "fp16"),
-])
+@pytest.mark.parametrize(
+    ("cuda", "bf16", "choice", "expected"),
+    [
+        (True, True, "auto", "bf16"),
+        (True, False, "auto", "fp16"),
+        (False, True, "auto", "fp16"),
+        (False, False, "bf16", "bf16"),
+        (True, True, "fp16", "fp16"),
+    ],
+)
 def test_pick_precision(fake_stack: Any, cuda: bool, bf16: bool, choice: str, expected: str) -> None:
     fake_stack(cuda=cuda, bf16=bf16)
     assert config.pick_precision(choice) == expected
@@ -188,8 +242,9 @@ def fake_trainer(**state: Any) -> SimpleNamespace:
 
 def test_result_record_computes_throughput_from_train_time_only() -> None:
     gpu = report.GpuStats(peak_gb=9.876, total_gb=15.84, name="Tesla T4")
-    result = report.build_result({"load": 30.04, "train": 25.0}, fake_trainer(), parse("--rank", "8"), "exp1", "hf",
-                                 "fp16", gpu)
+    result = report.build_result(
+        {"load": 30.04, "train": 25.0}, fake_trainer(), parse("--rank", "8"), "exp1", "hf", "fp16", gpu
+    )
     assert result["tokens_per_s"] == 2000
     assert (result["load_s"], result["train_s"]) == (30.0, 25.0)
     assert (result["peak_mem_GB"], result["gpu_mem_GB"], result["final_loss"]) == (9.88, 15.8, 1.2346)

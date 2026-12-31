@@ -85,3 +85,5 @@ exclude_also = ["if __name__ == .__main__.:"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+# The notes and labs are prose with code samples; ruff leaves them as written.
+extend-exclude = ["training"]

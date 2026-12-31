@@ -93,8 +93,9 @@ class FakeModel:
         return None
 
 
-def fake_transformers(tokenizer: FakeTokenizer, model: FakeModel, calls: list[tuple[str, Any, dict[str, Any]]]
-                      ) -> types.ModuleType:
+def fake_transformers(
+    tokenizer: FakeTokenizer, model: FakeModel, calls: list[tuple[str, Any, dict[str, Any]]]
+) -> types.ModuleType:
     module = types.ModuleType("transformers")
 
     def tokenizer_from_pretrained(name: str, **kwargs: Any) -> FakeTokenizer:
@@ -121,14 +122,37 @@ FIXED_TIME = 1_800_000_000.75
 # (name, method, path, json body)
 SERVER_REQUESTS: list[tuple[str, str, str, dict[str, Any] | None]] = [
     ("models", "GET", "/v1/models", None),
-    ("plain", "POST", "/v1/chat/completions",
-     {"messages": [{"role": "user", "content": "say hello to the world"}], "max_tokens": 4}),
-    ("plain-defaults-sampled", "POST", "/v1/chat/completions",
-     {"messages": [{"role": "system", "content": "be brief"}, {"role": "user", "content": "hi"}],
-      "temperature": 0.7}),
-    ("stream-with-usage", "POST", "/v1/chat/completions",
-     {"messages": [{"role": "user", "content": "say hello"}], "max_tokens": 128, "temperature": 0, "stream": True,
-      "stream_options": {"include_usage": True}}),
-    ("stream-no-usage", "POST", "/v1/chat/completions",
-     {"messages": [{"role": "user", "content": "one two three"}], "max_tokens": 3, "stream": True}),
+    (
+        "plain",
+        "POST",
+        "/v1/chat/completions",
+        {"messages": [{"role": "user", "content": "say hello to the world"}], "max_tokens": 4},
+    ),
+    (
+        "plain-defaults-sampled",
+        "POST",
+        "/v1/chat/completions",
+        {
+            "messages": [{"role": "system", "content": "be brief"}, {"role": "user", "content": "hi"}],
+            "temperature": 0.7,
+        },
+    ),
+    (
+        "stream-with-usage",
+        "POST",
+        "/v1/chat/completions",
+        {
+            "messages": [{"role": "user", "content": "say hello"}],
+            "max_tokens": 128,
+            "temperature": 0,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        },
+    ),
+    (
+        "stream-no-usage",
+        "POST",
+        "/v1/chat/completions",
+        {"messages": [{"role": "user", "content": "one two three"}], "max_tokens": 3, "stream": True},
+    ),
 ]

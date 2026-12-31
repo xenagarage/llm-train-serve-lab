@@ -31,8 +31,8 @@ class PhaseTimer:
 
 @dataclass
 class GpuStats:
-    peak_gb: float    # peak memory allocated by torch since the last reset
-    total_gb: float   # memory of device 0
+    peak_gb: float  # peak memory allocated by torch since the last reset
+    total_gb: float  # memory of device 0
     name: str
 
 
@@ -41,13 +41,22 @@ def gpu_stats() -> GpuStats:
 
     if not torch.cuda.is_available():
         return GpuStats(0.0, 0.0, "cpu")
-    return GpuStats(torch.cuda.max_memory_allocated() / 1e9,
-                    torch.cuda.get_device_properties(0).total_memory / 1e9,
-                    torch.cuda.get_device_name(0))
+    return GpuStats(
+        torch.cuda.max_memory_allocated() / 1e9,
+        torch.cuda.get_device_properties(0).total_memory / 1e9,
+        torch.cuda.get_device_name(0),
+    )
 
 
-def build_result(phases: dict[str, float], trainer: Any, args: argparse.Namespace, run_name: str, script: str,
-                 precision: str, gpu: GpuStats) -> dict[str, Any]:
+def build_result(
+    phases: dict[str, float],
+    trainer: Any,
+    args: argparse.Namespace,
+    run_name: str,
+    script: str,
+    precision: str,
+    gpu: GpuStats,
+) -> dict[str, Any]:
     """One results.jsonl record. `trainer` only needs a `.state` like transformers' TrainerState."""
     tokens = getattr(trainer.state, "num_input_tokens_seen", 0) or 0
     train_s = phases.get("train", 0.0)
@@ -79,17 +88,22 @@ def hints(phases: dict[str, float], gpu: GpuStats, load_in_4bit: bool) -> list[s
     """Advice lines derived from the measurements: unused GPU memory and time lost to loading."""
     out: list[str] = []
     if gpu.total_gb and gpu.peak_gb / gpu.total_gb < 0.5:
-        out.append(f"\n  hint: only {gpu.peak_gb / gpu.total_gb:.0%} of GPU memory used. Try a bigger --batch (tip 3)"
-                   + (" or drop --load-in-4bit (tip 5)." if load_in_4bit else "."))
+        out.append(
+            f"\n  hint: only {gpu.peak_gb / gpu.total_gb:.0%} of GPU memory used. Try a bigger --batch (tip 3)"
+            + (" or drop --load-in-4bit (tip 5)." if load_in_4bit else ".")
+        )
     load_share = phases.get("load", 0) / max(sum(phases.values()), 1e-9)
     if load_share > 0.25:
-        out.append(f"  hint: {load_share:.0%} of wall time was model loading/downloading. "
-                   "Set HF_HOME to a persistent volume (tip 6).")
+        out.append(
+            f"  hint: {load_share:.0%} of wall time was model loading/downloading. "
+            "Set HF_HOME to a persistent volume (tip 6)."
+        )
     return out
 
 
-def report(timer: PhaseTimer, trainer: Any, args: argparse.Namespace, out_dir: Path, script: str,
-           precision: str) -> dict[str, Any]:
+def report(
+    timer: PhaseTimer, trainer: Any, args: argparse.Namespace, out_dir: Path, script: str, precision: str
+) -> dict[str, Any]:
     """Print the run report, append it to <output-root>/results.jsonl and return the record."""
     gpu = gpu_stats()
     result = build_result(timer.phases, trainer, args, out_dir.name, script, precision, gpu)

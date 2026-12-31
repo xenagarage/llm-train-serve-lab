@@ -35,10 +35,23 @@ def split_golden(text: str) -> tuple[list[str], str]:
 
 
 def test_stratified_subset_matches_the_original_script(
-        workdir: Path, golden: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture) -> None:
+    workdir: Path, golden: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
     caplog.set_level(logging.INFO, logger="llm_lab")
-    subset.main(["--dataset", "train/data/sample.jsonl", "--fraction", "0.5", "--eval-size", "2",
-                 "--stratify", "category", "--out", "data/sample_subset.jsonl"])
+    subset.main(
+        [
+            "--dataset",
+            "train/data/sample.jsonl",
+            "--fraction",
+            "0.5",
+            "--eval-size",
+            "2",
+            "--stratify",
+            "category",
+            "--out",
+            "data/sample_subset.jsonl",
+        ]
+    )
     logged, printed = split_golden(golden("subset/stratified.stdout"))
     assert capsys.readouterr().out == printed
     assert caplog.messages == logged
@@ -47,10 +60,23 @@ def test_stratified_subset_matches_the_original_script(
 
 
 def test_plain_subset_matches_the_original_script(
-        workdir: Path, golden: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture) -> None:
+    workdir: Path, golden: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
     caplog.set_level(logging.INFO, logger="llm_lab")
-    subset.main(["--dataset", "train/data/sample.jsonl", "--fraction", "0.4", "--eval-size", "0", "--seed", "7",
-                 "--out", "out/plain.jsonl"])
+    subset.main(
+        [
+            "--dataset",
+            "train/data/sample.jsonl",
+            "--fraction",
+            "0.4",
+            "--eval-size",
+            "0",
+            "--seed",
+            "7",
+            "--out",
+            "out/plain.jsonl",
+        ]
+    )
     logged, printed = split_golden(golden("subset/plain.stdout"))
     assert capsys.readouterr().out == printed
     assert caplog.messages == logged
@@ -120,26 +146,34 @@ def test_percentile_is_nearest_rank() -> None:
     assert subset.pct([7], 0.5) == 7
 
 
-@pytest.mark.parametrize("argv", [
-    ["--dataset", "missing.jsonl"],
-    ["--dataset", "train/data/sample.jsonl", "--fraction", "0"],
-    ["--dataset", "train/data/sample.jsonl", "--fraction", "1.5"],
-    ["--dataset", "train/data/sample.jsonl", "--eval-size", "-1"],
-])
-def test_invalid_arguments_exit_with_code_2(workdir: Path, argv: list[str],
-                                            capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--dataset", "missing.jsonl"],
+        ["--dataset", "train/data/sample.jsonl", "--fraction", "0"],
+        ["--dataset", "train/data/sample.jsonl", "--fraction", "1.5"],
+        ["--dataset", "train/data/sample.jsonl", "--eval-size", "-1"],
+    ],
+)
+def test_invalid_arguments_exit_with_code_2(workdir: Path, argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as exit_info:
         subset.main(argv)
     assert exit_info.value.code == 2
     assert "error:" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize(("content", "extra", "message"), [
-    ('{"messages": [\n', [], "bad.jsonl:1: not valid JSON"),
-    ('{"text": "no messages"}\n{"messages": []}\n', [], "no rows with a non-empty 'messages' field (2 rows read)"),
-    ('{"messages": [{"role": "user", "content": "hi"}]}\n', ["--stratify", "topic"],
-     "--stratify topic: no row has that field"),
-])
+@pytest.mark.parametrize(
+    ("content", "extra", "message"),
+    [
+        ('{"messages": [\n', [], "bad.jsonl:1: not valid JSON"),
+        ('{"text": "no messages"}\n{"messages": []}\n', [], "no rows with a non-empty 'messages' field (2 rows read)"),
+        (
+            '{"messages": [{"role": "user", "content": "hi"}]}\n',
+            ["--stratify", "topic"],
+            "--stratify topic: no row has that field",
+        ),
+    ],
+)
 def test_bad_data_exits_with_a_clear_message(workdir: Path, content: str, extra: list[str], message: str) -> None:
     (workdir / "bad.jsonl").write_text(content)
     with pytest.raises(SystemExit) as exit_info:
@@ -149,7 +183,8 @@ def test_bad_data_exits_with_a_clear_message(workdir: Path, content: str, extra:
 
 
 rows_strategy = st.lists(st.sampled_from(["a", "b", "c", "d"]), min_size=1, max_size=60).map(
-    lambda cats: [{"id": i, "category": c} for i, c in enumerate(cats)])
+    lambda cats: [{"id": i, "category": c} for i, c in enumerate(cats)]
+)
 
 
 @given(rows=rows_strategy, data=st.data(), seed=st.integers(0, 2**32 - 1))
@@ -161,8 +196,9 @@ def test_plain_sample_is_n_distinct_rows(rows: list[dict[str, Any]], data: st.Da
 
 
 @given(rows=rows_strategy, data=st.data(), seed=st.integers(0, 2**32 - 1))
-def test_stratified_sample_is_distinct_and_at_most_n(rows: list[dict[str, Any]], data: st.DataObject,
-                                                     seed: int) -> None:
+def test_stratified_sample_is_distinct_and_at_most_n(
+    rows: list[dict[str, Any]], data: st.DataObject, seed: int
+) -> None:
     n = data.draw(st.integers(1, len(rows)))
     picked = subset.stratified_sample(rows, n, "category", random.Random(seed))
     assert 1 <= len(picked) <= n

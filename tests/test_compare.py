@@ -17,8 +17,9 @@ def test_table_matches_the_original_script(tmp_path: Path, golden: Any, capsys: 
 
 
 def test_speedup_is_relative_to_the_first_row() -> None:
-    lines = compare.format_table([{"run": "a", "tokens_per_s": 1000}, {"run": "b", "tokens_per_s": 2500},
-                                  {"run": "c", "tokens_per_s": None}])
+    lines = compare.format_table(
+        [{"run": "a", "tokens_per_s": 1000}, {"run": "b", "tokens_per_s": 2500}, {"run": "c", "tokens_per_s": None}]
+    )
     assert [line.split()[-1] for line in lines] == ["speedup", "1.00x", "2.50x", "-"]
 
 
@@ -33,8 +34,14 @@ def test_missing_file_exits_with_a_message(tmp_path: Path) -> None:
     assert "not found. Run a training script first." in str(exit_info.value.code)
 
 
-@pytest.mark.parametrize(("content", "message"), [("", "has no runs yet"), ("\n\n", "has no runs yet"),
-                                                  ('{"run": "a"}\nnot json\n', "results.jsonl:2: not valid JSON")])
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ("", "has no runs yet"),
+        ("\n\n", "has no runs yet"),
+        ('{"run": "a"}\nnot json\n', "results.jsonl:2: not valid JSON"),
+    ],
+)
 def test_unusable_file_exits_with_a_message(tmp_path: Path, content: str, message: str) -> None:
     results = tmp_path / "results.jsonl"
     results.write_text(content)

@@ -25,29 +25,41 @@ GB = 1e9
 
 @dataclass
 class Arch:
-    params_b: float          # total parameters, billions
+    params_b: float  # total parameters, billions
     layers: int
     hidden: int
     kv_heads: int
     head_dim: int
     vocab: int
-    sliding_window: int | None = None   # local attention window (Gemma 3: 1024)
-    global_every: int = 1               # 1 global-attention layer every N layers
+    sliding_window: int | None = None  # local attention window (Gemma 3: 1024)
+    global_every: int = 1  # 1 global-attention layer every N layers
 
 
 # Text-model configs (from the HF config.json files). Gemma 3 uses a 5:1 local:global
 # attention pattern with a 1024-token sliding window, which shrinks the KV cache.
 PRESETS: dict[str, Arch] = {
-    "gemma-3-1b":  Arch(1.0,  26, 1152, 1, 256, 262_144, 1024, 6),
-    "gemma-3-4b":  Arch(3.9,  34, 2560, 4, 256, 262_144, 1024, 6),
+    "gemma-3-1b": Arch(1.0, 26, 1152, 1, 256, 262_144, 1024, 6),
+    "gemma-3-4b": Arch(3.9, 34, 2560, 4, 256, 262_144, 1024, 6),
     "gemma-3-12b": Arch(12.2, 48, 3840, 8, 256, 262_144, 1024, 6),
     "gemma-3-27b": Arch(27.4, 62, 5376, 16, 128, 262_144, 1024, 6),
 }
 
 GPUS: dict[str, float] = {
-    "T4": 16, "P100": 16, "V100": 16, "L4": 24, "A10": 24, "3090": 24, "4090": 24,
-    "5090": 32, "A6000": 48, "L40S": 48, "A100-40": 40, "A100": 80, "H100": 80,
-    "H200": 141, "B200": 180,
+    "T4": 16,
+    "P100": 16,
+    "V100": 16,
+    "L4": 24,
+    "A10": 24,
+    "3090": 24,
+    "4090": 24,
+    "5090": 32,
+    "A6000": 48,
+    "L40S": 48,
+    "A100-40": 40,
+    "A100": 80,
+    "H100": 80,
+    "H200": 141,
+    "B200": 180,
 }
 
 BYTES = {"fp32": 4.0, "bf16": 2.0, "fp16": 2.0, "fp8": 1.0, "int8": 1.0, "int4": 0.55}
@@ -69,7 +81,7 @@ def lora_trainable_params(a: Arch, rank: int) -> float:
 
 def activations_bytes(a: Arch, batch: int, seq: int, ckpt: bool, act_bytes: float) -> float:
     tokens = batch * seq
-    per_layer_full = tokens * a.hidden * act_bytes * 20   # heuristic, flash attention
+    per_layer_full = tokens * a.hidden * act_bytes * 20  # heuristic, flash attention
     if ckpt:
         # keep one hidden state per layer + one layer's full working set
         return a.layers * tokens * a.hidden * act_bytes + per_layer_full
@@ -77,8 +89,8 @@ def activations_bytes(a: Arch, batch: int, seq: int, ckpt: bool, act_bytes: floa
 
 
 def logits_bytes(a: Arch, batch: int, seq: int, chunked: bool) -> float:
-    full = batch * seq * a.vocab * 4.0 * 2   # fp32 logits + their gradient
-    return full / 8 if chunked else full     # Unsloth computes the loss in chunks
+    full = batch * seq * a.vocab * 4.0 * 2  # fp32 logits + their gradient
+    return full / 8 if chunked else full  # Unsloth computes the loss in chunks
 
 
 def kv_cache_bytes(a: Arch, seq: int, batch: int, kv_bytes: float, use_window: bool) -> float:
@@ -116,11 +128,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--params", type=positive_float, help="parameter count in billions (for models without a preset)")
     p.add_argument("--vocab", type=positive_int, default=128_000, help="vocab size when using --params")
     p.add_argument("--mode", choices=["lora", "qlora", "full", "serve"], default="lora")
-    p.add_argument("--precision", choices=list(BYTES), default=None,
-                   help="weight precision (default: bf16; serve may use fp8/int4)")
+    p.add_argument(
+        "--precision",
+        choices=list(BYTES),
+        default=None,
+        help="weight precision (default: bf16; serve may use fp8/int4)",
+    )
     p.add_argument("--kv-precision", choices=["bf16", "fp8"], default="bf16", help="serve mode KV cache")
     p.add_argument("--batch", type=positive_int, default=4, help="per-device batch (serve: concurrent sequences)")
-    p.add_argument("--seq", type=positive_int, default=2048, help="sequence length (serve: context length per sequence)")
+    p.add_argument(
+        "--seq", type=positive_int, default=2048, help="sequence length (serve: context length per sequence)"
+    )
     p.add_argument("--rank", type=positive_int, default=16, help="LoRA rank")
     p.add_argument("--no-ckpt", action="store_true", help="disable gradient checkpointing")
     p.add_argument("--unsloth", action="store_true", help="assume Unsloth's chunked cross-entropy")
@@ -135,7 +153,7 @@ def estimate(args: argparse.Namespace) -> Estimate:
     est = Estimate(name=args.model or f"{args.params}B (generic shape guess)", mode=args.mode)
     rows, notes = est.rows, est.notes
     n = a.params_b * GB
-    embed = a.vocab * a.hidden   # embedding table (tied with lm_head in Gemma)
+    embed = a.vocab * a.hidden  # embedding table (tied with lm_head in Gemma)
 
     if args.mode == "serve":
         prec = args.precision or "bf16"
@@ -147,8 +165,10 @@ def estimate(args: argparse.Namespace) -> Estimate:
         rows.append(("runtime overhead (CUDA ctx, activations, graphs)", 2 * GB))
         if a.sliding_window and kv_naive > kv * 1.05:
             notes.append(f"KV cache without sliding-window savings would be {fmt(kv_naive).strip()}.")
-        notes.append("vLLM pre-allocates ~90% of VRAM and fills whatever weights leave free with KV cache; "
-                     "more free memory = more concurrent users.")
+        notes.append(
+            "vLLM pre-allocates ~90% of VRAM and fills whatever weights leave free with KV cache; "
+            "more free memory = more concurrent users."
+        )
     else:
         act_dtype = 2.0
         if args.mode == "full":
@@ -156,16 +176,22 @@ def estimate(args: argparse.Namespace) -> Estimate:
         else:
             if args.mode == "qlora":
                 rows.append(("base weights 4-bit (embeddings kept bf16)", (n - embed) * 0.55 + embed * 2))
-                notes.append(f"Embeddings are {embed / GB:.2f}B params ({embed / n:.0%} of the model) "
-                             "and stay in 16-bit; big-vocab models gain less from 4-bit.")
+                notes.append(
+                    f"Embeddings are {embed / GB:.2f}B params ({embed / n:.0%} of the model) "
+                    "and stay in 16-bit; big-vocab models gain less from 4-bit."
+                )
             else:
                 prec = args.precision or "bf16"
                 rows.append((f"base weights ({prec}, frozen)", n * BYTES[prec]))
             t = lora_trainable_params(a, args.rank)
             rows.append((f"LoRA r={args.rank}: {t / 1e6:.0f}M trainable x 16 B (w+grad+Adam)", t * 16))
         ckpt = not args.no_ckpt
-        rows.append((f"activations (batch {args.batch} x seq {args.seq}, ckpt={'on' if ckpt else 'off'})",
-                     activations_bytes(a, args.batch, args.seq, ckpt, act_dtype)))
+        rows.append(
+            (
+                f"activations (batch {args.batch} x seq {args.seq}, ckpt={'on' if ckpt else 'off'})",
+                activations_bytes(a, args.batch, args.seq, ckpt, act_dtype),
+            )
+        )
         lg = logits_bytes(a, args.batch, args.seq, args.unsloth)
         rows.append((f"logits + grad (vocab {a.vocab:,}{', chunked' if args.unsloth else ''})", lg))
         rows.append(("CUDA context / fragmentation", 1.5 * GB))
@@ -178,17 +204,19 @@ def gpu_verdict(total: float, gpu: str, mode: str) -> tuple[str, list[str]]:
     """Compare a total (bytes) with one GPU. Returns the verdict line and any follow-up notes."""
     cap = GPUS[gpu] * GB
     ratio = total / cap
-    verdict = ("fits comfortably" if ratio < 0.75 else
-               "fits, but tight" if ratio < 0.95 else
-               "probably OOM")
+    verdict = "fits comfortably" if ratio < 0.75 else "fits, but tight" if ratio < 0.95 else "probably OOM"
     line = f"  {gpu} ({GPUS[gpu]:.0f} GB): {ratio:.0%} used -> {verdict}"
     notes: list[str] = []
     if ratio >= 0.95 and mode != "serve":
-        notes.append("To fit: lower --batch (raise grad accumulation), lower --seq, use --mode qlora, "
-                     "keep gradient checkpointing on, or use Unsloth.")
+        notes.append(
+            "To fit: lower --batch (raise grad accumulation), lower --seq, use --mode qlora, "
+            "keep gradient checkpointing on, or use Unsloth."
+        )
     elif ratio < 0.5 and mode != "serve":
-        notes.append("Lots of headroom: raise --batch for more throughput (tip 3)"
-                     + (", or switch to plain bf16 LoRA, which is faster (tip 5)." if mode == "qlora" else "."))
+        notes.append(
+            "Lots of headroom: raise --batch for more throughput (tip 3)"
+            + (", or switch to plain bf16 LoRA, which is faster (tip 5)." if mode == "qlora" else ".")
+        )
     return line, notes
 
 

@@ -39,7 +39,7 @@ POLICY = (
 
 
 def system_prompt(target_tokens: int) -> str:
-    reps = max(1, (target_tokens * 4) // len(POLICY))   # ~4 chars per token
+    reps = max(1, (target_tokens * 4) // len(POLICY))  # ~4 chars per token
     return "\n".join(f"[Section {i + 1}] {POLICY}" for i in range(reps))
 
 
@@ -50,8 +50,6 @@ def build_messages(mode: str, i: int, static: str, rng: random.Random) -> list[M
         return [{"role": "user", "content": f"{q} (ticket {i})"}]
     dynamic = f"Current time: {time.time_ns()}. Customer id: {rng.randint(10**6, 10**7)}."
     if mode == "static-first":
-        return [{"role": "system", "content": static},
-                {"role": "user", "content": f"{dynamic}\n{q}"}]
+        return [{"role": "system", "content": static}, {"role": "user", "content": f"{dynamic}\n{q}"}]
     # dynamic-first: the very first tokens differ on every request, so no shared prefix exists
-    return [{"role": "system", "content": f"{dynamic}\n{static}"},
-            {"role": "user", "content": q}]
+    return [{"role": "system", "content": f"{dynamic}\n{static}"}, {"role": "user", "content": q}]
